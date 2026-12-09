@@ -4,7 +4,7 @@ const result = document.querySelector("#results");
 let run = 0;
 function show(text, name) {
   try {
-    const report = analyzeCsv(text);
+    const report = analyzeParsedSheet(SheetReader.csv(text, name));
     result.replaceChildren();
     const title = document.createElement("strong");
     title.textContent = name + " · " + report.rows + " rows · " + report.findings.length + " findings";
@@ -25,12 +25,12 @@ function show(text, name) {
 file.addEventListener("change", async () => {
   const token = ++run;
   const f = file.files[0]; if (!f) return;
-  if (f.size > 2 * 1024 * 1024) { result.textContent = "Choose a UTF-8 CSV under 2 MB."; return; }
+  if (f.size > 2 * 1024 * 1024) { result.textContent = "Choose a CSV up to 2 MiB."; file.value=""; return; }
   try { const data = SheetReader.decodeCSV(new Uint8Array(await f.arrayBuffer())); if (run===token) show(data, f.name); }
-  catch { if (run===token) result.textContent = "Save the file as UTF-8 CSV and try again."; }
-  file.value = "";
+  catch { if (run===token) result.textContent = "Save the file as UTF-8 or BOM-marked UTF-16 and try again."; }
+  if(run===token)file.value="";
 });
 document.querySelector("#sample").addEventListener("click", () => {
-  ++run;
+  ++run;file.value="";
   show("sku,old_unit_cost,unit_cost,retail_price,old_pack_size,pack_size\nKIT-042,12,15,24,6,6\n7.01E+11,4,4,9,1,1\nF-18,8,8,14,6,12\n", "Synthetic sample");
 });
