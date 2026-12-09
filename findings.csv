@@ -1,0 +1,24 @@
+﻿issue,sku,detail,previous_file,previous_sheet,previous_row,current_file,current_sheet,current_row,store_file,store_sheet,store_row
+pack_change,CASE-A,Pack quantity changed from 10 to 6.,synthetic-previous.csv,CSV,2,synthetic-current.xlsx,Current prices,2,synthetic-store.csv,CSV,2
+unit_cost_increase,CASE-A,Previous 10 USD/each; current 13 USD/each.,synthetic-previous.csv,CSV,2,synthetic-current.xlsx,Current prices,2,synthetic-store.csv,CSV,2
+gross_margin_erosion,CASE-A,"At the current retail 12 USD/each, gross margin declines by 25 percentage points.",synthetic-previous.csv,CSV,2,synthetic-current.xlsx,Current prices,2,synthetic-store.csv,CSV,2
+negative_gross_margin,CASE-A,Current cost 13 USD/each exceeds retail 12 USD/each.,synthetic-previous.csv,CSV,2,synthetic-current.xlsx,Current prices,2,synthetic-store.csv,CSV,2
+unit_cost_increase,'001234,Previous 5 USD/each; current 7 USD/each.,synthetic-previous.csv,CSV,4,synthetic-current.xlsx,Current prices,3,synthetic-store.csv,CSV,3
+gross_margin_erosion,'001234,"At the current retail 14 USD/each, gross margin declines by 14.28571429 percentage points.",synthetic-previous.csv,CSV,4,synthetic-current.xlsx,Current prices,3,synthetic-store.csv,CSV,3
+sku_review,AB004,"Another SKU differs only by case, spacing, punctuation, Unicode normalization or leading zeroes.",synthetic-previous.csv,CSV,5,,,,,,
+sku_review,DUP-A,Exact SKU occurs more than once in this input.,,,,synthetic-current.xlsx,Current prices,4,,,
+sku_review,DUP-A,Exact SKU occurs more than once in this input.,,,,synthetic-current.xlsx,Current prices,5,,,
+sku_review,AB-004,"Another SKU differs only by case, spacing, punctuation, Unicode normalization or leading zeroes.",,,,synthetic-current.xlsx,Current prices,6,,,
+sku_review,'1E+12,SKU resembles scientific notation. Verify the original text.,,,,synthetic-current.xlsx,Current prices,7,,,
+sku_review,'12345,"SKU cell is numeric, a date, a formula, or another non-text type. Verify the original text SKU.",,,,synthetic-current.xlsx,Current prices,8,,,
+sku_review,'=1+2,"SKU cell is numeric, a date, a formula, or another non-text type. Verify the original text SKU.",,,,synthetic-current.xlsx,Current prices,9,,,
+missing_previous_match,ZERO-P,No exact SKU match in the previous supplier sheet.,,,,synthetic-current.xlsx,Current prices,10,,,
+missing_store_match,ZERO-P,No exact SKU match in the store export.,,,,synthetic-current.xlsx,Current prices,10,,,
+pack_review,ZERO-P,Check the positive whole-number quantity in pack.,,,,synthetic-current.xlsx,Current prices,10,,,
+price_review,ZERO-P,Check current cost: a positive whole-number pack quantity is missing or invalid.,,,,synthetic-current.xlsx,Current prices,10,,,
+missing_previous_match,COST-FORM,No exact SKU match in the previous supplier sheet.,,,,synthetic-current.xlsx,Current prices,11,,,
+missing_store_match,COST-FORM,No exact SKU match in the store export.,,,,synthetic-current.xlsx,Current prices,11,,,
+price_review,COST-FORM,Check current cost: missing or nonliteral amount.,,,,synthetic-current.xlsx,Current prices,11,,,
+missing_previous_match,NO-LAST,No exact SKU match in the previous supplier sheet.,,,,synthetic-current.xlsx,Current prices,12,,,
+missing_store_match,NO-LAST,No exact SKU match in the store export.,,,,synthetic-current.xlsx,Current prices,12,,,
+sku_review,,SKU is empty.,,,,synthetic-current.xlsx,Current prices,14,,,
