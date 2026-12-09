@@ -66,7 +66,7 @@ root.classList.add("st-app");root.append(controls,filebox,actions,status,view,hi
 let slots=[],report=null,filter="All",synthetic=false;
 function clearReport(){report=null;view.replaceChildren();status.textContent="";}
 function addSlot(name){
- const box=dom("div","st-file");const file=dom("input","st-picker");file.type="file";file.accept=".csv,.xlsx";file.setAttribute("aria-label",name+" file");
+ const box=dom("div","st-file");const file=dom("input","st-picker");file.type="file";file.accept=".csv,.tsv,.xlsx";file.setAttribute("aria-label",name+" file");
  const sheet=select([],"st-sheet");const sheetLabel=label("Worksheet",sheet);sheetLabel.hidden=true;
  const basis=select([["unknown","Choose for generic cost"],["each","Cost is per item"],["case","Cost is per case"]],"st-basis");const basisLabel=label("Generic cost basis",basis);basisLabel.hidden=true;
  const caption=dom("span","st-caption");box.append(label(name,file),caption,sheetLabel,basisLabel);
