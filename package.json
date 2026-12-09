@@ -1,0 +1,9 @@
+{
+  "name": "supplier-sheet-check",
+  "version": "1.0.0",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests.cjs test-tools.cjs test-formats.cjs test-mini.cjs test-distributor.cjs test-pos.cjs test-pdf-review.cjs"
+  }
+}
