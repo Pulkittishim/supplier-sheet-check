@@ -3,3 +3,6 @@
 
 .checkout-notice{color:#364e3d;background:#eef3e7;border-left:3px solid #759164;padding:12px 16px;margin:0 0 20px}
 .st-upgrade{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:16px 0}.st-upgrade p{margin:0}.st-upgrade a.primary{color:white}
+
+.plan-menu{display:flex;flex-wrap:wrap;column-gap:1.2rem;row-gap:.25rem;margin:.2rem 0 1.25rem;align-items:center}
+.plan-menu a{display:inline-flex;align-items:center;min-height:44px;color:inherit;font-size:.95rem;font-weight:600;text-underline-offset:.23em}
