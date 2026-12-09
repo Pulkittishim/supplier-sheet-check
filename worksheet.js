@@ -46,18 +46,19 @@
   }
   const evaluator=mode==="pdf-review"?PDFReview:POSChecks;
   const text=node("textarea");text.name="csv";text.value=preset.csv;text.rows=6;text.spellcheck=false;text.maxLength=2000000;
-  const file=node("input");file.type="file";file.accept=".csv,.xlsx";file.name="local_sheet";
+  const file=node("input");file.type="file";file.accept=".csv,.tsv,.xlsx";file.name="local_sheet";
   const sheet=node("select");const sheetLabel=label("Worksheet",sheet);sheetLabel.hidden=true;
   const source=node("p","Editing the sample CSV.","sheet-source");source.setAttribute("role","status");
   const inputs=node("div",undefined,"worksheet-inputs");
   const reset=action("Restore example");reset.className="reset-example";
   const buttons=node("div",undefined,"actions");buttons.append(action("Check rows","submit"),reset);
-  inputs.append(label("Paste or edit CSV",text),label("Or open a local CSV or XLSX",file),sheetLabel);
+  inputs.append(label("Paste or edit CSV",text),label("Or open a local CSV, TSV or XLSX",file),sheetLabel);
   let generation=0,book=null;
   async function render() {
+    // The file-change handler owns the pending read. Rechecking cannot supersede it.
+    if(file.files.length&&!book)return;
     const ticket=++generation;
     try {
-      if (file.files.length && !book) throw Error("Wait for the selected file to open, or edit the CSV above.");
       const table=book?await book.readSheet(sheet.value):SheetReader.csv(text.value);
       if(ticket!==generation)return;
       const lines=evaluator.evaluate(mode,table);paint(lines);
@@ -67,12 +68,13 @@
   function useText() {
     ++generation;book=null;file.value="";sheet.replaceChildren();sheetLabel.hidden=true;
     source.textContent="Editing CSV. Choose Check rows to update the result.";
-    result.replaceChildren();
+    result.replaceChildren();result.dataset.state="dirty";
   }
   text.addEventListener("input",useText);
   file.addEventListener("change",async()=>{
     const ticket=++generation;book=null;sheet.replaceChildren();sheetLabel.hidden=true;result.replaceChildren();
     if (!file.files[0]) {await render();return;}
+    result.dataset.state="loading";
     source.textContent="Opening file on this device…";
     try {
       const opened=await SheetReader.open(file.files[0]);
