@@ -1,0 +1,381 @@
+[
+  {
+    "path": "/lightspeed-r-x-cost-import/",
+    "title": "Lightspeed Retail R-Series and X-Series cost import check",
+    "summary": "Check a Lightspeed cost update against the correct Retail template. Find missing vendor references, blank default costs and conflicting product rows before import.",
+    "tool": "margin",
+    "mini": "pos-lightspeed",
+    "preset": {
+      "title": "Check cost mappings",
+      "csv": "System ID,Default Cost,Vendor,Vendor ID,Vendor Cost\n210000004521,12.40,Trail Supply,OR-17,11.95\n210000004522,17.00,Trail Supply,,15.50",
+      "fields": [],
+      "hint": "R-Series uses System ID with Default Cost or Vendor Cost. To test X-Series, paste an exported sku and supply_price pair. Keep identifiers as text."
+    },
+    "steps": [
+      "Export the items you plan to update from the same Lightspeed series as the destination. Use a working copy of the export and keep the original as your identity reference.",
+      "In the R-Series sample, the first item has a default cost of 12.40 and a separate vendor quote of 11.95. The second quote lacks a vendor item ID. Restore that ID from the matching supplier record before using its quote.",
+      "For the X-Series workflow replace the sample with sku,supply_price and a row such as TRAIL-17,11.95. A retail_price header alone supplies no purchase cost. Rerun the checker after remapping the column."
+    ],
+    "faq": [
+      {
+        "q": "Which identifier should I retain from an R-Series export?",
+        "a": "Use the exported System ID for this update check. The R-Series importer supports that identifier for matching existing items, and the checker highlights repeated IDs."
+      },
+      {
+        "q": "Is the vendor quote the same as Default Cost?",
+        "a": "They occupy different fields in R-Series. Vendor Cost requires the associated vendor and vendor item ID. Default Cost refers to the item’s default purchasing cost."
+      },
+      {
+        "q": "Can I combine X-Series and R-Series cost columns?",
+        "a": "Run each export separately. The checker recognizes X-Series supply_price and refuses a sheet that also includes R-Series cost fields."
+      },
+      {
+        "q": "How can I tell which Lightspeed Retail edition produced a cost spreadsheet?",
+        "a": "Check which Retail series your store uses, then export a fresh item from that account. Compare its identifier and cost headers with the example before choosing a layout. A renamed Cost column alone cannot identify the series."
+      }
+    ],
+    "related": [
+      "/lightspeed-retail-price-update-check/",
+      "/ascend-rms-vendor-caseqty-update/",
+      "/breakthru-beverage-split-case-bottle-reorder/"
+    ],
+    "sources": [
+      {
+        "title": "Lightspeed R-Series item import fields",
+        "url": "https://retail-support.lightspeedhq.com/hc/en-us/articles/115004963387-Importing-and-updating-items-using-a-spreadsheet"
+      },
+      {
+        "title": "Lightspeed X-Series product import template",
+        "url": "https://x-series-support.lightspeedhq.com/hc/en-us/articles/25534045864731-Importing-products-in-bulk"
+      }
+    ]
+  },
+  {
+    "path": "/shopify-cost-per-item-compare-at-margin/",
+    "title": "Shopify Cost per item vs. Compare-at price margin check",
+    "summary": "Calculate variant margin from Shopify’s active selling price. Check that a comparison price describes the intended markdown and that a variant has an identifiable cost.",
+    "tool": "shopify",
+    "mini": "pos-shopify",
+    "preset": {
+      "title": "Calculate selling-price margin",
+      "csv": "SKU,Price,Compare-at price,Cost per item\nLINEN-01,24.00,32.00,15.00\nLINEN-02,28.00,25.00,16.00",
+      "fields": [],
+      "hint": "Use one base currency and one selling unit per row. Legacy Variant SKU, Variant Price and Variant Compare At Price headers are also accepted."
+    },
+    "steps": [
+      "Select the store’s base Price, Cost per item and optional Compare-at price from a product export. Keep one sellable variant on each row and exclude image-only rows.",
+      "The first linen variant sells for 24.00 and costs 15.00. Gross profit is 9.00, or 37.50% of the selling price. Using the crossed-out 32.00 price would overstate that margin.",
+      "The second comparison price is below the active selling price. Confirm the promotion in Shopify, edit the example and run the check again. Discounts at checkout, taxes and fulfillment expenses require separate inputs."
+    ],
+    "faq": [
+      {
+        "q": "Which price goes in the margin denominator?",
+        "a": "Use the active selling price in the same currency as acquisition cost. Gross margin is the difference between selling price and cost divided by selling price."
+      },
+      {
+        "q": "What happens when Compare-at price is blank?",
+        "a": "A comparison price is optional. The checker still calculates gross margin when cost and a positive selling price are present."
+      },
+      {
+        "q": "Does this calculate margin for every Shopify Market?",
+        "a": "This preset reads base price columns. To analyze another market, first prepare one consistent currency and corresponding costs for that market."
+      }
+    ],
+    "related": [
+      "/shopify-duplicate-handle-option-rows/",
+      "/gross-margin-vs-markup-calculator/"
+    ],
+    "sources": [
+      {
+        "title": "Shopify product CSV field definitions",
+        "url": "https://help.shopify.com/en/manual/products/import-export/using-csv"
+      },
+      {
+        "title": "How Shopify records cost per item",
+        "url": "https://help.shopify.com/en/manual/products/details/product-pricing/cost-per-item"
+      }
+    ]
+  },
+  {
+    "path": "/woocommerce-variable-product-sku-price/",
+    "title": "WooCommerce variable product CSV SKU and price validator",
+    "summary": "Check a variable parent, its child SKUs, regular prices and attribute choices together. Find orphan variations and repeated option combinations in a WooCommerce CSV.",
+    "tool": "shopify",
+    "mini": "pos-woo",
+    "preset": {
+      "title": "Validate a variation family",
+      "csv": "Type,SKU,Parent,Regular price,Attribute 1 name,Attribute 1 value(s)\nvariable,APRON,,,Size,\"Small, Large\"\nvariation,APRON-S,APRON,32.00,Size,Small\nvariation,APRON-M,APRON,34.00,Size,Medium",
+      "fields": [],
+      "hint": "Include variable parents in the check, even when they already exist in the store. This preflight covers families identified by SKU and explicit child options."
+    },
+    "steps": [
+      "Export a variable product from the built-in WooCommerce importer/exporter. Include its parent row and variations. Keep the Parent reference and each numbered attribute name/value pair together.",
+      "The sample parent declares Small and Large. The Medium variation points to the correct parent yet selects an undeclared size. Confirm the intended option, then fix the child value or the parent’s option list.",
+      "Check each variation’s own Regular price. A blank price on the parent is allowed here. Repeated child SKUs and repeated option combinations each require a separate identity check."
+    ],
+    "faq": [
+      {
+        "q": "How can I reference the parent using its product ID?",
+        "a": "Include the parent row’s ID column and enter a reference such as id:123 on the variation row. A parent SKU can be used directly."
+      },
+      {
+        "q": "Why include a parent that already exists online?",
+        "a": "The checker only sees this file. Including the exported parent allows it to verify ownership and declared options without accessing your store."
+      },
+      {
+        "q": "What about variations that match any size or use a GTIN?",
+        "a": "This check expects explicit child options and a SKU on each row. Verify wildcard options or GTIN-only identity using your store’s own importer before changing them."
+      }
+    ],
+    "related": [
+      "/woocommerce-supplier-csv-cleaner/",
+      "/preserve-leading-zero-sku-csv/"
+    ],
+    "sources": [
+      {
+        "title": "WooCommerce built-in product CSV schema and variation workflow",
+        "url": "https://woocommerce.com/document/product-csv-importer-exporter/"
+      }
+    ]
+  },
+  {
+    "path": "/bigcommerce-bulk-price-records/",
+    "title": "BigCommerce bulk price import validator for variant overrides",
+    "summary": "Find duplicate variant-and-currency overrides in a BigCommerce price-list worksheet. Inspect zero prices, sale prices and conflicting records before mapping the bulk import.",
+    "tool": "margin",
+    "mini": "pos-bigcommerce",
+    "preset": {
+      "title": "Check variant price records",
+      "csv": "Variant ID,Currency,Price,Sale Price\n481,USD,28.00,24.00\n481,CAD,36.00,\n481,USD,30.00,",
+      "fields": [],
+      "hint": "Map a copy of your price-list export to Variant ID, Currency, Price and optional Sale Price. Use a single price list or include Price List ID on every row."
+    },
+    "steps": [
+      "Start with the intended price list and identify each catalog variant. Use the store’s variant ID. A shared product ID cannot distinguish the different sizes or finishes being updated.",
+      "The two USD rows for variant 481 would compete for the same override, while its CAD row targets a different price record. Confirm the intended USD amount and remove the extra row from your working file.",
+      "Compare the override with the correct customer group or channel assignment. This checks per-variant price records. Quantity-break tiers and promotional discounts follow separate pricing rules."
+    ],
+    "faq": [
+      {
+        "q": "Can one variant have more than one currency?",
+        "a": "Yes. The checker groups by price list, variant ID and currency together, so separate USD and CAD records are valid."
+      },
+      {
+        "q": "Does a blank sale price clear a stored sale?",
+        "a": "This checker treats a blank as an unspecified optional value. Check your chosen importer’s blank-field behavior before overwriting an existing price record."
+      },
+      {
+        "q": "Are these headers the store’s import template?",
+        "a": "They are a comparison layout based on price-record fields. Use the headers from your own Price List Importer/Exporter workflow for the final file."
+      },
+      {
+        "q": "How do I match the selling price to the correct variant when doing a bulk update in BigCommerce?",
+        "a": "Match the variant identifier and currency to a current export for the intended price list. Keep a copy of the original record so you can check the changed price against that exact variant afterward."
+      }
+    ],
+    "related": [
+      "/shopify-cost-per-item-compare-at-margin/",
+      "/map-msrp-margin-checker/",
+      "/turn-14-drop-ship-order-contribution/"
+    ],
+    "sources": [
+      {
+        "title": "BigCommerce price records and currency scope",
+        "url": "https://docs.bigcommerce.com/developer/docs/admin/catalog-and-inventory/pricing/price-lists"
+      },
+      {
+        "title": "BigCommerce price-list imports and assignments",
+        "url": "https://support.bigcommerce.com/s/article/Price-Lists?language=en_US"
+      }
+    ]
+  },
+  {
+    "path": "/square-item-library-token-check/",
+    "title": "Square Item Library CSV token and variation checker",
+    "summary": "Review variation tokens and item descriptions in a Square Item Library export. Spot duplicate tokens and location quantity replacements before updating your library.",
+    "tool": "shopify",
+    "mini": "pos-square",
+    "preset": {
+      "title": "Inspect item and variation rows",
+      "csv": "Token,Item Name,Variation Name,Description,SKU,Price,New Quantity Main\nEXAMPLE-LG,Tea tin,Large,Loose leaf tea,0017,16.00,\nEXAMPLE-SM,Tea tin,Small,Loose leaf tea,0018,12.00,0\n,Gift wrap,Regular,Paper wrapping,WRAP,Variable,",
+      "fields": [],
+      "hint": "Use the existing account’s export. Tokens in this example are invented. A blank token needs confirmation when adding a variation or transferring a library."
+    },
+    "steps": [
+      "Keep the Token column from a fresh Square Dashboard export. Trace each token back to the original variation, particularly when two sizes share an Item Name.",
+      "In the sample the small tea tin has a zero in New Quantity Main. That instruction replaces its stock at that location with zero. Clear the proposed change in the working copy if only the price is changing.",
+      "A blank or Variable price describes an item priced at sale. The checker also compares descriptions for variations of the same item. Keep Square’s full template for the final import."
+    ],
+    "faq": [
+      {
+        "q": "Can I use a SKU as the variation token?",
+        "a": "Keep the Square-generated token for an existing variation. SKUs serve a different purpose and can contain leading zeros."
+      },
+      {
+        "q": "Why is a zero quantity highlighted?",
+        "a": "A New Quantity column specifies the resulting quantity for its location. A value of zero can erase a positive on-hand count."
+      },
+      {
+        "q": "Can this verify a token against my live catalog?",
+        "a": "It can find conflicting tokens inside the file. Compare every existing token with the original export from the correct Square account."
+      }
+    ],
+    "related": [
+      "/clover-inventory-price-type/",
+      "/preserve-leading-zero-sku-csv/"
+    ],
+    "sources": [
+      {
+        "title": "Square item-library spreadsheet fields",
+        "url": "https://squareup.com/help/us/en/article/5153-import-items-online"
+      },
+      {
+        "title": "Square item-import troubleshooting",
+        "url": "https://squareup.com/help/us/en/article/6172-import-item-library-troubleshooting"
+      }
+    ]
+  },
+  {
+    "path": "/clover-inventory-price-type/",
+    "title": "Clover Inventory CSV and XLSX price-type checker",
+    "summary": "Inspect Clover Items worksheet prices, unit labels and scan codes. Catch a missing weight unit or a preset amount on an item intended for variable pricing.",
+    "tool": "margin",
+    "mini": "pos-clover",
+    "preset": {
+      "title": "Check Clover pricing modes",
+      "csv": "Item Name,SKU,Product Code,Price Type,Price,Price Unit\nCoffee beans,BEAN-LB,001234560001,Per Unit,14.50,lb\nRibbon,RIB-M,001234560002,Per Unit,2.25,\nWorkshop fee,FEE,,Variable,,",
+      "fields": [],
+      "hint": "Choose the Items sheet from an XLSX, or paste a CSV working copy. Enter prices in major currency units. Compare the mapped headings with your Clover template."
+    },
+    "steps": [
+      "Open the Items sheet of the Clover workbook. Bring over the item’s price type, price and unit label. Use the SKU for stock identity and Product Code for the scan code.",
+      "Beans are priced at 14.50 per lb. The ribbon has a rate of 2.25 and no unit. Confirm whether the rate is per yard, metre or another unit before setting the register price.",
+      "A workshop fee with variable pricing can collect the amount at checkout. To send changes to Clover, follow the template instructions and save the final workbook in Clover’s supported Excel format."
+    ],
+    "faq": [
+      {
+        "q": "Will Clover accept the CSV I check here?",
+        "a": "CSV is supported by this local checker. Clover documents an Excel workbook for bulk inventory imports. Use Clover’s current template when preparing the final upload."
+      },
+      {
+        "q": "Should I enter 1450 or 14.50?",
+        "a": "This spreadsheet checker expects major currency units, so enter 14.50 for a price of fourteen dollars and fifty cents. Clover API price fields use a different representation."
+      },
+      {
+        "q": "Why did a numeric product code get flagged?",
+        "a": "An XLSX number cell can lose leading zeros. Reconcile the scan code against the original product or vendor record and preserve it as text."
+      },
+      {
+        "q": "What if an item sometimes sells at a fixed price and sometimes at a variable price?",
+        "a": "Decide which pricing behavior belongs to that inventory record before editing its price cell. Check a current Items export for the item's price type. Changing a number alone is insufficient to describe the intended behavior."
+      }
+    ],
+    "related": [
+      "/square-item-library-token-check/",
+      "/excel-upc-12-leading-zero-check/"
+    ],
+    "sources": [
+      {
+        "title": "Clover bulk inventory workbook and Items sheet",
+        "url": "https://docs.clover.com/dev/docs/importing-inventory"
+      },
+      {
+        "title": "Clover item price types and unit names",
+        "url": "https://docs.clover.com/dev/reference/inventorycreateitem"
+      }
+    ]
+  },
+  {
+    "path": "/quickbooks-netsuite-item-cost-diff/",
+    "title": "QuickBooks and NetSuite item-list cost difference checker",
+    "summary": "Compare a mapped QuickBooks item cost with NetSuite purchase price. Catch reused IDs, currency differences and purchase-unit mismatches before approving a cost update.",
+    "tool": "merge",
+    "mini": "pos-accounting",
+    "preset": {
+      "title": "Reconcile paired item costs",
+      "csv": "QuickBooks SKU,NetSuite Internal ID,QuickBooks cost,NetSuite purchase price,QuickBooks unit,NetSuite unit,QuickBooks currency,NetSuite currency\nSEAL-01,804,2.0000,2.1250,each,each,USD,USD\nPIPE-02,829,24.00,120.00,foot,coil,USD,USD",
+      "fields": [],
+      "hint": "Prepare a side-by-side crosswalk from verified item records. Use like-for-like purchase costs from the same vendor and effective date. These are checker headings."
+    },
+    "steps": [
+      "Choose the cost fields in both exports with someone who knows the item records. Pair each QuickBooks SKU to a verified NetSuite internal item ID. A similar display name is insufficient evidence of a match.",
+      "Use the same transaction currency and purchasing unit. The seal’s NetSuite price is 0.125 USD per each higher than its QuickBooks cost. The coil row is withheld because its price basis differs from a foot.",
+      "Use the original records to resolve a unit mismatch, currency conversion or reused ID. This comparison of purchase fields does not calculate inventory valuation, landed cost or accounting journal entries."
+    ],
+    "faq": [
+      {
+        "q": "Why pair the two exports before running this check?",
+        "a": "QuickBooks SKUs and NetSuite internal IDs belong to separate systems. An explicit crosswalk lets you verify the relationship before interpreting a price difference."
+      },
+      {
+        "q": "Can I compare moving-average cost with a vendor quote?",
+        "a": "Choose fields with the same purchase-price meaning and effective date. Moving-average cost incorporates historical inventory and can legitimately differ from the next quote."
+      },
+      {
+        "q": "Which direction is a positive difference?",
+        "a": "Each difference is NetSuite purchase price minus QuickBooks cost, expressed per the matched purchase unit in the row’s currency."
+      }
+    ],
+    "related": [
+      "/compare-wholesale-price-sheets/",
+      "/lightspeed-r-x-cost-import/"
+    ],
+    "sources": [
+      {
+        "title": "Intuit QuickBooks Online product and service import",
+        "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/list-management/import-products-services-quickbooks-online/L4o3mXx2u_US_en_US"
+      },
+      {
+        "title": "NetSuite item import identifiers",
+        "url": "https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_N372644.html"
+      }
+    ]
+  },
+  {
+    "path": "/ascend-rms-vendor-caseqty-update/",
+    "title": "Ascend RMS supplier update check for CaseQty and MSRP",
+    "summary": "Review an Ascend vendor list for repeated part numbers and case-level MSRPs. Convert a confirmed case price to a per-item reference before updating bike shop records.",
+    "tool": "margin",
+    "mini": "pos-ascend",
+    "preset": {
+      "title": "Review vendor MSRP basis",
+      "csv": "Part Number,UPC,CaseQty,MSRP,MSRP basis\nTUBE-48,001234560117,12,96.00,case\nPAD-04,001234560118,4,16.00,\nBELL-01,001234560119,1,12.50,each",
+      "fields": [],
+      "hint": "Run one vendor at a time. MSRP basis is a working column you add after verifying the source. Enter each or case. Leave it blank if the vendor has not specified the basis."
+    },
+    "steps": [
+      "Select one vendor’s product list and sort complete rows by CaseQty. Review vendor part number and UPC together before associating a row with an in-store product.",
+      "Twelve inner tubes with a confirmed full-case MSRP of 96.00 imply 8.0000 per tube. Four brake pads with an unlabelled 16.00 MSRP remain unresolved. A pack count alone does not identify the price basis.",
+      "Keep the checked working copy separate from the original vendor import layout. Confirm the per-item MSRP, vendor selection and which fields should update inside Ascend."
+    ],
+    "faq": [
+      {
+        "q": "Should every CaseQty above one divide the MSRP?",
+        "a": "Only divide a supplier-confirmed full-case MSRP. If the vendor already quotes the individual item, retain that price even when ordering requires a full case."
+      },
+      {
+        "q": "Is the vendor part number the in-store SKU?",
+        "a": "Ascend distinguishes vendor purchasing data from the in-store product. Check the vendor’s part number and the link to the correct in-store record."
+      },
+      {
+        "q": "Does this apply the corrected price to Ascend?",
+        "a": "No. It reports the implied unit price or a review finding. The owner of the catalog chooses the fields and performs any update in Ascend."
+      }
+    ],
+    "related": [
+      "/case-pack-unit-cost-calculator/",
+      "/lightspeed-r-x-cost-import/",
+      "/qbp-jbi-wheel-spoke-nipple-cost/"
+    ],
+    "sources": [
+      {
+        "title": "Ascend vendor imports and case-quantity considerations",
+        "url": "https://help.ascendrms.com/products/import-a-large-number-of-vendor-products-into-ascend"
+      },
+      {
+        "title": "Ascend in-store and vendor product records",
+        "url": "https://help.ascendrms.com/products/in-store-products-vs-vendor-products"
+      }
+    ]
+  }
+]
