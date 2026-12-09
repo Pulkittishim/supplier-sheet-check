@@ -1,6 +1,6 @@
 # Supplier Sheet Check
 
-[![v1.0.1 test record](release-tests.svg)](https://github.com/Pulkittishim/supplier-sheet-check/blob/v1.0.1/REPRODUCIBILITY.md)
+[![v1.0.2 test record](release-tests.svg)](https://github.com/Pulkittishim/supplier-sheet-check/blob/v1.0.2/REPRODUCIBILITY.md)
 
 Check what changed in a supplier catalog before importing it. Compare case and unit costs, spot margins that shrank and quarantine damaged identifiers such as `1.23E+11`. CSV and XLSX files are read on your device.
 
@@ -39,6 +39,8 @@ Open `http://127.0.0.1:8000/`. The 52-page static hub includes three catalog too
 The main margin engine represents decimal input as integer fractions using JavaScript `BigInt`. It divides comparable units before rounding the displayed amount or percentage. Leading zeros are part of an identifier. Uncertain pack quantities, damaged barcodes and unmatched SKUs go to manual review. See the [single-sheet checker contract](CONTRACT.md) for that checker's limits.
 
 The browser tool does not modify a catalog, upload a spreadsheet or write to a POS. Compare proposed changes with the original price book before importing them.
+
+For cable, a quote of $0.60 per foot and another of $1.50 per yard are shown with their units. The comparison holds the ranking until the quotes share a selling unit. Margin results likewise require a compatible retail basis.
 
 Tab-separated and semicolon-delimited exports are supported by the supplier tools. The tests cover quoted delimiters, embedded newlines, UTF-16 text and nested case quantities. If an import needs another file, finish selecting it before checking the results.
 
