@@ -1,16 +1,18 @@
 # Supplier Sheet Check
 
+[![v1.0.1 test record](release-tests.svg)](https://github.com/Pulkittishim/supplier-sheet-check/blob/v1.0.1/REPRODUCIBILITY.md)
+
 Check what changed in a supplier catalog before importing it. Compare case and unit costs, spot margins that shrank and quarantine damaged identifiers such as `1.23E+11`. CSV and XLSX files are read on your device.
 
 [Open the checker and worksheets](https://supplier-sheet-check.pulkitmagesh2021.chatgpt.site/)
 
-![Supplier Sheet Check home page with its three catalog tools](https://github.com/user-attachments/assets/1b5dc8e2-e40b-45c7-9672-0c46d6e33f38)
+![Supplier Sheet Check home page with its three catalog tools](https://github.com/user-attachments/assets/13a4c526-7708-4d3c-9660-7e83f84309f0)
 
 ## Try a small price change
 
 Open the margin audit. Use `supplier-costs.csv` for the vendor file and `store-retail.csv` for the store file. The fictional SKU `00451` costs $120.00 for 12 units. At $16.00 retail, its $10.00 unit cost gives a gross margin of **37.50%**. Review the scientific-notation identifier separately; the missing original digits cannot be recovered by formatting.
 
-![A live bicycle distributor worksheet using a fictional wheel-parts example](https://github.com/user-attachments/assets/b8f6e515-6c3d-407f-b30a-a884e7e110aa)
+![A live bicycle distributor worksheet using a fictional wheel-parts example](https://github.com/user-attachments/assets/fe580646-9625-4c53-8348-2e0c393f4028)
 
 ## Run locally
 
@@ -37,5 +39,7 @@ Open `http://127.0.0.1:8000/`. The 52-page static hub includes three catalog too
 The main margin engine represents decimal input as integer fractions using JavaScript `BigInt`. It divides comparable units before rounding the displayed amount or percentage. Leading zeros are part of an identifier. Uncertain pack quantities, damaged barcodes and unmatched SKUs go to manual review. See the [single-sheet checker contract](CONTRACT.md) for that checker's limits.
 
 The browser tool does not modify a catalog, upload a spreadsheet or write to a POS. Compare proposed changes with the original price book before importing them.
+
+Tab-separated and semicolon-delimited exports are supported by the supplier tools. The tests cover quoted delimiters, embedded newlines, UTF-16 text and nested case quantities. If an import needs another file, finish selecting it before checking the results.
 
 [Reporting an issue](SECURITY.md) · [Contribution guide](CONTRIBUTING.md) · [MIT license](LICENSE)
