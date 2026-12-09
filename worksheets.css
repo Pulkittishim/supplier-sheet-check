@@ -1,0 +1,12 @@
+.worksheet input,.worksheet textarea,.worksheet select{width:100%;min-width:0}
+.worksheet-inputs{display:grid;gap:14px}.worksheet-inputs label{display:grid;gap:5px;min-width:0}
+.worksheet-inputs label[hidden]{display:none}.worksheet-inputs label span{color:#365542;font-size:.88rem;font-weight:650}
+.worksheet-inputs textarea{font:14px/1.55 Consolas,monospace;background:#fff;border:1px solid #a8b8a9;border-radius:4px;padding:10px;resize:vertical;white-space:pre;overflow:auto}
+.worksheet-inputs input[type=file]{font-size:.85rem;padding:6px 0;color:#405744}
+.worksheet .actions{gap:.6rem}.worksheet .reset-example{background:transparent;color:#245039;border-color:#92a492}
+.worksheet .sheet-source,.sheet-hint{font-size:.9rem;color:#4c6354;overflow-wrap:anywhere}
+.worksheet .sheet-source{margin:0}.worksheet .mini-result span,.worksheet .mini-result strong{overflow-wrap:anywhere}
+.workbench-nav{font-size:.87rem;margin-top:24px}.workbench-nav a{text-decoration:none}.workbench-nav+.pagehead{padding-top:24px}
+.sheet-section{margin:36px 0 50px}.sheet-section .primary{display:inline-block}.sheet-section p{max-width:75ch}
+.guidegrid>*{min-width:0}.sheet-hint{margin-bottom:1rem}
+.worksheet .mini-result:empty{display:none}
