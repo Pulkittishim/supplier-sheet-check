@@ -1,0 +1,47 @@
+{
+  "path": "/supplier-pdf-price-book-to-csv-margin-audit/",
+  "title": "Supplier PDF price book to clean CSV and margin audit",
+  "summary": "Check a transcribed price-book table for blurred SKUs, missing source pages and case costs before comparing margins. Try a real two-page synthetic example.",
+  "tool": "margin",
+  "mini": "pdf-review",
+  "preset": {
+    "title": "Check extracted price-book rows",
+    "hint": "Use the extraction headers below. Keep case costs in USD. Source page means the printed PDF sheet’s position, starting at 1.",
+    "fields": [],
+    "csv": "sku,product_name,wholesale_cost,pack_size,currency,source_page,confidence_flag\n00451,Gasket kit,156.00,12,USD,1,ok\nBR-208,Mounting bracket,24.00,4,USD,1,ok\n,Cable sleeve,42.00,6,USD,2,review"
+  },
+  "steps": [
+    "Open the sample PDF and look at page two. The sleeve price and pack quantity are legible. Its SKU is too blurred to identify, so its row carries a page reference and stays in Manual Review.",
+    "In the example, the gasket SKU starts with two zeros. Its $156 case contains 12 units, or $13 per unit. A previous case of 10 at $100 cost $10 per unit. At the same $20 retail, gross margin falls from 50% to 35%.",
+    "Use the local margin audit to compare cleared rows with your previous price list and current retail export. Keep manual-review rows apart until someone checks the original supplier document."
+  ],
+  "faq": [
+    {
+      "q": "Can I drop my supplier PDF into this browser checker?",
+      "a": "The checker reads CSV or XLSX rows you already extracted. For a messy PDF, request the managed service. Describe the document first so we can agree on scope, processing and permission before you share it."
+    },
+    {
+      "q": "How do you handle a page with a clear case price but a blurred item number?",
+      "a": "Keep the legible case price, pack size and source page. Leave the identifier blank, put the row in Manual Review and exclude it from the margin comparison until the supplier confirms its identity."
+    },
+    {
+      "q": "What will I receive from the managed PDF audit?",
+      "a": "The agreed deliverables can include a cleaned CSV with page references and review flags, a margin findings CSV and a one-page summary. Margin comparisons also need matched historical costs and retail prices in comparable units."
+    }
+  ],
+  "related": [
+    "/case-pack-unit-cost-calculator/",
+    "/preserve-leading-zero-sku-csv/",
+    "/ascend-rms-vendor-caseqty-update/"
+  ],
+  "sources": [
+    {
+      "title": "Two-page synthetic supplier price book (PDF)",
+      "url": "/sample-report/synthetic-price-book.pdf"
+    },
+    {
+      "title": "Corresponding extracted rows (CSV)",
+      "url": "/sample-report/price-book-extracted.csv"
+    }
+  ]
+}
