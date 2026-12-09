@@ -14,6 +14,7 @@ const fields={
  pack:group("pack|pack size|case pack|units per case|units per pack|case quantity|case qty|pack qty"),
  retail:group("retail price|variant price|selling price|price|retail|regular price"),
  currency:group("currency|currency code|cost currency"),
+ uom:group("uom|u o m|unit of measure|unit of measurement|selling uom|selling unit of measure"),
  image:group("image src|product image url|image url|variant image url"),
  options:[1,2,3].map(n=>group("option"+n+" value|option "+n+" value"))
 };
@@ -41,6 +42,23 @@ function fixed(fr,places){
 const money=f=>f?"$"+fixed(f,2):"—";
 const unit=f=>f?"$"+fixed(f,4):"—";
 const percent=f=>f?fixed(f,2)+"%":"—";
+const unitNames=new Map();
+for(const aliases of [
+ ["ea","each","unit","units","pc","pcs","piece","pieces"],["ft","foot","feet"],["yd","yard","yards"],
+ ["in","inch","inches"],["m","meter","meters","metre","metres"],["cm","centimeter","centimetre"],
+ ["lb","lbs","pound","pounds"],["kg","kilogram","kilograms"],["g","gram","grams"],
+ ["oz","ounce","ounces"],["fl oz","fluid ounce","fluid ounces"],["l","liter","liters","litre","litres"],
+ ["ml","milliliter","milliliters","millilitre","millilitres"]
+])for(const alias of aliases)unitNames.set(alias,aliases[0]);
+function sameSellingUnit(entries){
+ const rows=entries.filter(Boolean);
+ if(rows.every(r=>r.uom===undefined))return true;
+ return Boolean(rows[0]?.uom && rows.every(r=>r.uom===rows[0].uom));
+}
+function withUnit(value,row){
+ if(value==="—"||row?.uom===undefined)return value;
+ return value+" / "+(row.uom||"unconfirmed unit");
+}
 function column(headers,aliases){
  const matches=headers.flatMap((h,i)=>aliases.includes(norm(h))?[i]:[]);
  if(matches.length>1)throw Error("Multiple columns match “"+aliases[0]+"”. Rename the extra column to make the mapping explicit.");
@@ -88,7 +106,7 @@ function offer(c,r,basis,flags){
 function indexTables(tables,roles,settings={}){
  const skus=new Map(),families=new Map();let serial=0;
  tables.forEach((table,file)=>{
-  const pos=columns(table,["sku","title","currency","retail","caseCost","eachCost","genericCost","pack"]);
+  const pos=columns(table,["sku","title","currency","uom","retail","caseCost","eachCost","genericCost","pack"]);
   if(pos.sku<0)throw Error(table.name+" needs a SKU, Variant SKU or Part Number header.");
   if(roles[file]==="store"&&pos.retail<0)throw Error(table.name+" needs a retail_price or Variant Price column.");
   if(roles[file]!=="store"&&[pos.caseCost,pos.eachCost,pos.genericCost].every(i=>i<0))throw Error(table.name+" needs unit_cost, case_cost or cost.");
@@ -100,11 +118,20 @@ function indexTables(tables,roles,settings={}){
     if(sku){const k=neutral(sku);if(!families.has(k))families.set(k,new Set());families.get(k).add(sku);}
     const flags=[];
     const x={line:row.line,title:at(row,pos.title).text.trim(),flags};
+    if(pos.uom>=0){
+      const cell=at(row,pos.uom);
+      x.uom=cell.kind==="text"?unitNames.get(cell.text.trim().toLowerCase())||"":"";
+      if(!x.uom)flags.push("Confirm the missing or unrecognized unit of measure");
+    }
     if(roles[file]==="store"){
       x.retail=amount(at(row,pos.retail));
       if(pos.currency>=0&&at(row,pos.currency).text.trim().toUpperCase()!=="USD"){x.retail=null;flags.push("Currency missing or outside USD");}
       if(!x.retail||x.retail.n===0n){x.retail=null;flags.push("Invalid or zero retail");}
-    }else Object.assign(x,offer(pos,row,settings.bases?.[file],flags));
+    }else{
+      const caseBased=at(row,pos.caseCost).text!=="" || (settings.bases?.[file]==="case" && at(row,pos.genericCost).text!=="");
+      if(caseBased && x.uom && x.uom!=="ea")flags.push("Confirm how the case count maps to the measured selling unit");
+      Object.assign(x,offer(pos,row,settings.bases?.[file],flags));
+    }
     entry.files[file].push(x);
   }
  });
@@ -134,19 +161,21 @@ function margin(tables,settings={}){
      else for(const f of new Set(list.flatMap(x=>x.flags)))flags.push(roles[i]+": "+f);
    }
    const current=quarantine?null:now?.cost, old=quarantine?null:then?.cost, price=quarantine?null:store?.retail;
-   const gm=price&&current?mul(div(sub(price,current),price),rat(100n)):null;
-   const change=old&&current?sub(current,old):null;
-   const pp=price&&change?mul(div(change,price),rat(100n)):null;
+   const sameRetail=sameSellingUnit([now,store]), sameHistorical=sameSellingUnit([then,now]);
+   if(!sameRetail||!sameHistorical)flags.push("Confirm equivalent units of measure across files");
+   const gm=price&&current&&sameRetail?mul(div(sub(price,current),price),rat(100n)):null;
+   const change=old&&current&&sameHistorical?sub(current,old):null;
+   const pp=price&&change&&sameRetail?mul(div(change,price),rat(100n)):null;
    const tags=new Set();
    if(flags.length)tags.add("Review");
    if(then?.pack&&now?.pack&&then.pack!==now.pack&&!quarantine){flags.push("Pack changed "+then.pack+" → "+now.pack);tags.add("Pack change");}
    if(change?.n>0n){flags.push("Unit cost rose "+unit(change));tags.add("Cost increase");}
    if(gm&&cmp(gm,target)<0){flags.push("Below target");tags.add("Below target");}
    if(pp?.n>0n)flags.push("Margin falls "+fixed(pp,2)+" pp at current retail");
-   const suggested=targetPrice(current,target,settings.ending||"99");
+   const suggested=sameRetail?targetPrice(current,target,settings.ending||"99"):null;
    if(!flags.length)flags.push("No issue in available checks");
    return {id:entry.sku||"(blank)",tags:[...tags],risk:(quarantine?5:gm?.n<0n?4:tags.has("Cost increase")?3:tags.has("Review")?2:tags.size?1:0),change,gm,
-     cells:[entry.sku||"(blank)",flags.join(" · "),...(historical?[unit(old)]:[]),unit(current),money(price),percent(gm),money(suggested),entry.files.map(list=>list.map(r=>r.line).join(",")||"—").join(" / ")]};
+     cells:[entry.sku||"(blank)",flags.join(" · "),...(historical?[withUnit(unit(old),then)]:[]),withUnit(unit(current),now),withUnit(money(price),store),percent(gm),withUnit(money(suggested),now),entry.files.map(list=>list.map(r=>r.line).join(",")||"—").join(" / ")]};
  });
  rows.sort((a,b)=>b.risk-a.risk||(a.gm&&b.gm?cmp(a.gm,b.gm):0)||a.id.localeCompare(b.id));
  return {cols:["SKU","Findings",...(historical?["Old / unit"]:[]),"New / unit","Retail","Gross margin","Suggested retail","Rows · "+roles.join(" / ")],rows,tags:["Review","Cost increase","Below target",...(historical?["Pack change"]:[])],limit:15,label:"Priority rows"};
@@ -159,17 +188,18 @@ function merge(tables,settings={}){
    vendors.forEach((v,i)=>{if(v)for(const f of v.flags)flags.push("Vendor "+(i+1)+": "+f);});
    const titles=new Set(vendors.map(v=>v?.title.toLowerCase()).filter(Boolean));
    if(titles.size>1)flags.push("Title conflict; confirm equivalent items");
+   const sameUnit=sameSellingUnit(vendors);
+   if(!sameUnit)flags.push("Confirm equivalent units of measure before ranking");
    const packs=new Set(vendors.map(v=>v?.pack).filter(Boolean));
    if(packs.size>1)flags.push("Pack quantities differ");
-   const good=quarantine||titles.size>1?[]:vendors.flatMap((v,i)=>v?.cost?[{i,cost:v.cost}]:[]);
-   const prices=vendors.filter(v=>v?.cost);
-   if(prices.length>1&&!quarantine&&prices.some(v=>cmp(v.cost,prices[0].cost)!==0))flags.push("Unit prices differ");
+   const good=quarantine||titles.size>1||!sameUnit?[]:vendors.flatMap((v,i)=>v?.cost?[{i,cost:v.cost}]:[]);
+   if(good.length>1&&good.some(v=>cmp(v.cost,good[0].cost)!==0))flags.push("Unit prices differ");
    const allComparable=good.length>=2&&good.length===vendors.filter(Boolean).length;
    const low=allComparable?good.reduce((best,v)=>cmp(best,v.cost)<=0?best:v.cost,good[0].cost):null;
    const lows=good.filter(v=>low&&cmp(v.cost,low)===0).map(v=>v.i);
    if(!low&&!flags.length)flags.push("Fewer than two comparable quotes");
    return {id:e.sku,tags:flags.length?["Review"]:[],best:lows.map(i=>i+1),risk:quarantine?3:flags.length?2:0,
-     cells:[e.sku||"(blank)",...vendors.map(v=>!v?"—":quarantine?"Review SKU":unit(v.cost)),low?lows.map(i=>tables[i].name).join(" + "):"—",flags.join(" · ")||"Comparable",e.files.map(l=>l.map(v=>v.line).join(",")||"—").join(" / ")]};
+     cells:[e.sku||"(blank)",...vendors.map(v=>!v?"—":quarantine?"Review SKU":withUnit(unit(v.cost),v)),low?lows.map(i=>tables[i].name).join(" + "):"—",flags.join(" · ")||"Comparable",e.files.map(l=>l.map(v=>v.line).join(",")||"—").join(" / ")]};
  });
  rows.sort((a,b)=>b.risk-a.risk||a.id.localeCompare(b.id));
  return {cols:["SKU",...tables.map(t=>t.name+" / unit"),"Lowest comparable quote","Checks","Source rows"],rows,tags:["Review"],limit:25,label:"Vendor comparison"};
