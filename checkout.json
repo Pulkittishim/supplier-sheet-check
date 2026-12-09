@@ -1,0 +1,20 @@
+{
+  "audit": {
+    "name": "Single-Sheet Audit",
+    "price": "$49",
+    "frequency": "one time",
+    "description": "One supplier sheet checked for unit costs, SKU hazards and exceptions. Receive a findings CSV and printable one-page PDF."
+  },
+  "cleanup": {
+    "name": "Full Catalog Rescue",
+    "price": "$299",
+    "frequency": "one time",
+    "description": "Multi-sheet cleanup, Shopify or POS import preparation, quarantined identifiers and a QA report."
+  },
+  "monthly": {
+    "name": "Managed Supplier & Margin Protection",
+    "price": "$500",
+    "frequency": "per month",
+    "description": "Monthly supplier price-sheet comparisons, margin-erosion findings and SKU and pack-size checks. Billed monthly until canceled."
+  }
+}
