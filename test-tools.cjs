@@ -36,3 +36,33 @@ test("compares multiple vendors including exact ties, missing quotes and title c
  const tables=[csv("sku,title,case_cost,pack_size\nA,Clamp,18.00,6\nB,Kit,10,1\nC,Coupler,9,1","East"),csv("sku,title,unit_cost\nA,Clamp,3.00\nB,Kit XL,7","West"),csv("sku,title,case_cost,pack_size\nA,Clamp,13.00,4","South")];
  const r=merge(tables);assert.deepEqual(r.rows.find(x=>x.id==="A").best,[1,2]);assert.equal(r.rows.find(x=>x.id==="B").cells[4],"—");assert.equal(r.rows.find(x=>x.id==="C").cells[4],"—");
 });
+test("vendor quotes keep measured units and hold incompatible or missing bases",()=>{
+ const vendor=(price,uom,name)=>csv("sku,title,unit_cost"+(uom===undefined?"":",UOM")+"\n00142,Cable,"+price+(uom===undefined?"":","+uom),name);
+ const a=vendor("0.60","FT","North"), b=vendor("1.50","YD","West");
+ const conflict=merge([a,b]).rows[0];
+ assert.deepEqual(conflict.best,[]);
+ assert.deepEqual(conflict.cells.slice(1,4),["$0.6000 / ft","$1.5000 / yd","—"]);
+ assert.match(conflict.cells[4],/units of measure/);
+ for(const unit of [undefined,"","ROLL","SF"])assert.deepEqual(merge([a,vendor("0.30",unit,"East")]).rows[0].best,[]);
+ assert.deepEqual(merge([a,vendor("0.50","feet","West")]).rows[0].best,[2]);
+ assert.deepEqual(merge([vendor("3.00","EACH","North"),vendor("3.00","EA","East")]).rows[0].best,[1,2]);
+ const bundled=csv("sku,title,case_cost,pack_size,UOM\n00142,Cable,10,20,FT","Case");
+ assert.deepEqual(merge([a,bundled]).rows[0].best,[]);
+});
+test("only comparable measurements yield a gross margin, retail or cost change",()=>{
+ const old=csv("sku,unit_cost,unit_of_measure\n00142,0.55,feet");
+ const current=csv("sku,unit_cost,UOM\n00142,0.60,FT");
+ const yardRetail=csv("sku,retail_price,UOM\n00142,1.50,YD");
+ const footRetail=csv("sku,retail_price,UOM\n00142,1.50,foot");
+ const held=margin([old,current,yardRetail]).rows[0];
+ assert.deepEqual(held.cells.slice(5,7),["—","—"]);
+ assert.match(held.cells[1],/Unit cost rose/);
+ assert.doesNotMatch(held.cells[1],/Margin falls|Below target/);
+ const ready=margin([old,current,footRetail]).rows[0];
+ assert.equal(ready.cells[5],"60.00%");
+ assert.match(ready.cells[6],/\/ ft$/);
+ const oldYard=csv("sku,unit_cost,UOM\n00142,1.20,YD");
+ const mixed=margin([oldYard,current,footRetail]).rows[0];
+ assert.equal(mixed.cells[5],"60.00%");
+ assert.equal(mixed.change,null);
+});
