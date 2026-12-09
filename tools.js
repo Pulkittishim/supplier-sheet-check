@@ -53,7 +53,7 @@ if(kind==="margin"){
 }
 const hint=dom("details","st-notes"),summary=dom("summary","","File format & comparison rules");hint.append(summary);
 if(kind==="shopify")hint.append(dom("p","","Use a UTF-8 CSV or an XLSX worksheet with Handle or URL handle, Variant SKU, Variant Barcode, Variant Price and option values. A handle may repeat across distinct variants and image rows. An unusual barcode length signals a source check. No missing digits are reconstructed."));
-else hint.append(dom("p","","Match exact text SKUs in a sku or Variant SKU column. Use unit_cost for a price per item, or case_cost plus pack_size for a full case. For a generic cost column, choose its basis below. Store retail_price is per item. Use comparable USD prices; a currency column, when supplied, must say USD. Confirm that every vendor is quoting the same selling unit."));
+else hint.append(dom("p","","Match exact text SKUs in a sku or Variant SKU column. Use unit_cost for a price per item, or case_cost plus pack_size for a full case. For a generic cost column, choose its basis below. Use USD prices. If your files include a UOM or unit_of_measure column, use the same selling unit for costs and retail. Feet and yards need conversion before comparing prices. Check the pack and selling unit yourself when your files omit UOM."));
 hint.append(dom("p","","Each local file can contain up to 6 MiB, 25,000 data rows, 128 columns and 350,000 cells. Select the worksheet for a multi-sheet XLSX. Store identifiers as text: numeric Excel cells can lose leading zeroes."));
 const filebox=dom("div","st-files");
 const add=button("Add vendor","st-add",()=>{if(slots.length<8){addSlot("Vendor "+(slots.length+1));add.hidden=slots.length>=8;clearReport();}});
