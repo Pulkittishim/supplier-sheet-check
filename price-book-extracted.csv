@@ -1,0 +1,4 @@
+sku,product_name,wholesale_cost,pack_size,currency,source_page,confidence_flag
+00451,Gasket kit,156.00,12,USD,1,ok
+BR-208,Mounting bracket,24.00,4,USD,1,ok
+,Cable sleeve,42.00,6,USD,2,review
