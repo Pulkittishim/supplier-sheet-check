@@ -1,0 +1,622 @@
+[
+  {
+    "path": "/qbp-jbi-wheel-spoke-nipple-cost/",
+    "title": "QBP & J&B Importers spoke and nipple cost per wheel",
+    "summary": "Cost a wheel build from two box prices. See the component cost consumed by one wheel, how many boxes to order and the spokes and nipples left on the bench.",
+    "tool": "margin",
+    "mini": "dist-wheel",
+    "preset": {
+      "title": "Price one wheel build",
+      "fields": [
+        {
+          "key": "spokeCost",
+          "label": "Spoke box cost (USD)",
+          "value": "72"
+        },
+        {
+          "key": "spokes",
+          "label": "Spokes in that box",
+          "value": "100"
+        },
+        {
+          "key": "nippleCost",
+          "label": "Nipple box cost (USD)",
+          "value": "12"
+        },
+        {
+          "key": "nipples",
+          "label": "Nipples in that box",
+          "value": "100"
+        },
+        {
+          "key": "holes",
+          "label": "Spokes needed for one wheel",
+          "value": "32"
+        }
+      ]
+    },
+    "steps": [
+      "Match the spoke length, gauge, head style and nipple thread to the wheel build. Copy each box count from your QBP or J&B quote. Use this worksheet for a wheel with one spoke size and one nipple per spoke.",
+      "In this example, the shop buys 100 spokes for $72 and 100 nipples for $12. A 32-hole wheel consumes $26.88 of parts, while buying both unopened boxes requires $84.",
+      "Post the consumed cost to the wheel job and retain the unused pieces in stock. Add the rim, hub, tape and labor separately when pricing the complete wheel."
+    ],
+    "faq": [
+      {
+        "q": "What if the left and right sides take different spoke lengths?",
+        "a": "Make one line per length using the number of holes on that side. Check the combined nipple count against the wheel and buy each distinct box only once."
+      },
+      {
+        "q": "How do I handle nipples included in a spoke kit?",
+        "a": "Use the total kit price and documented piece count. This two-purchase worksheet assumes separately priced spokes and nipples, so a kit with bundled nipples needs its own bill of materials."
+      }
+    ],
+    "related": [
+      "/for/bike-shops/",
+      "/case-pack-unit-cost-calculator/",
+      "/ascend-rms-vendor-caseqty-update/"
+    ],
+    "sources": [
+      {
+        "title": "Quality Bicycle Products",
+        "url": "https://www.qbp.com/"
+      },
+      {
+        "title": "J&B Importers and its wheel-building department",
+        "url": "https://www.jbi.bike/index.php/about"
+      }
+    ]
+  },
+  {
+    "path": "/turn-14-drop-ship-order-contribution/",
+    "title": "Turn 14 drop-ship order contribution calculator",
+    "summary": "Check what remains from a performance-part sale after the quoted part, drop fee and outbound freight. Enter the shipping amount your customer actually pays.",
+    "tool": "margin",
+    "mini": "dist-drop",
+    "preset": {
+      "title": "Reconcile one drop-ship order",
+      "fields": [
+        {
+          "key": "part",
+          "label": "Quoted part cost (USD)",
+          "value": "138"
+        },
+        {
+          "key": "fee",
+          "label": "Quoted drop fee (USD)",
+          "value": "4"
+        },
+        {
+          "key": "freight",
+          "label": "Freight paid by the merchant (USD)",
+          "value": "21"
+        },
+        {
+          "key": "retail",
+          "label": "Pre-tax item selling price (USD)",
+          "value": "199"
+        },
+        {
+          "key": "recovered",
+          "label": "Shipping collected from buyer (USD)",
+          "value": "10"
+        }
+      ]
+    },
+    "steps": [
+      "Use the quote for the exact manufacturer part number and shipping destination. Identify which shipping and handling charges are already included so each cost enters the worksheet once.",
+      "An illustrative $199 sale with $10 shipping collected brings in $209. The $138 part, $4 drop fee and $21 freight use $163, leaving $46 before the shop’s other expenses.",
+      "If the store offers free shipping, set shipping collected to zero and keep the carrier cost in place. Compare contribution per order when deciding whether to adjust the shipping offer."
+    ],
+    "faq": [
+      {
+        "q": "Which number belongs in the shipping-collected field?",
+        "a": "Use the pre-tax shipping line charged to this customer. A $10 flat-rate charge stays $10 even when the warehouse bills $21 to ship."
+      },
+      {
+        "q": "Does the drop fee come from Turn 14’s live price feed?",
+        "a": "Enter the amount on your own order quote, including zero when appropriate. Processing charges, returns and overhead are outside this order calculation."
+      }
+    ],
+    "related": [
+      "/for/auto-and-powersports-parts/",
+      "/map-msrp-margin-checker/",
+      "/bigcommerce-bulk-price-records/"
+    ],
+    "sources": [
+      {
+        "title": "Turn 14 Distribution dealer terms",
+        "url": "https://www.turn14.com/terms"
+      }
+    ]
+  },
+  {
+    "path": "/meyer-keystone-pallet-freight-per-kit/",
+    "title": "Meyer vs. Keystone delivered cost per automotive kit",
+    "summary": "Compare pallet quotes for the same truck accessory kit. Spread the confirmed freight and accessorial charges across identical kits and compare the full order.",
+    "tool": "merge",
+    "mini": "dist-pallet",
+    "preset": {
+      "title": "Compare two delivered kit quotes",
+      "fields": [
+        {
+          "key": "qty",
+          "label": "Identical kits in each shipment",
+          "value": "8"
+        },
+        {
+          "key": "partA",
+          "label": "Meyer price per kit (USD)",
+          "value": "184"
+        },
+        {
+          "key": "freightA",
+          "label": "Meyer charges for the whole shipment (USD)",
+          "value": "168"
+        },
+        {
+          "key": "partB",
+          "label": "Keystone price per kit (USD)",
+          "value": "191"
+        },
+        {
+          "key": "freightB",
+          "label": "Keystone charges for the whole shipment (USD)",
+          "value": "96"
+        }
+      ]
+    },
+    "steps": [
+      "Match the manufacturer kit number, bracket contents and application. Request both quotes at the same quantity, address and delivery service level before comparing.",
+      "In the example, the lower $184 unit quote carries $168 of shipment costs across eight kits. The other quote is $191 plus $96 for the shipment. Delivered costs are $205 and $203 per kit.",
+      "Use each order total to reconcile the purchase order. Include a quoted liftgate or residential charge once in that shipment’s total. A mixed pallet with dissimilar items needs a separate allocation basis."
+    ],
+    "faq": [
+      {
+        "q": "Why does changing the pallet count change the winner?",
+        "a": "The two freight totals are spread over the entered quantity. Changing the count can change the carrier quote as well, so replace the totals with fresh quotes at that quantity."
+      },
+      {
+        "q": "Can I allocate a shipment with bumpers and small hardware this way?",
+        "a": "Equal allocation assumes identical kits. A mixed pallet needs a documented allocation such as carrier weight or occupied space before comparing item-level costs."
+      },
+      {
+        "q": "How should I allocate a flat freight charge across identical kits on one pallet?",
+        "a": "Divide the pallet freight by the number of identical kits actually received. Add that amount to each kit’s purchase price. A partial pallet spreads the same charge over fewer kits."
+      }
+    ],
+    "related": [
+      "/turn-14-drop-ship-order-contribution/",
+      "/compare-wholesale-price-sheets/",
+      "/quickbooks-netsuite-item-cost-diff/"
+    ],
+    "sources": [
+      {
+        "title": "Meyer Distributing product categories",
+        "url": "https://www.meyerdistributing.com/Products.aspx"
+      },
+      {
+        "title": "Keystone Automotive fulfillment and logistics",
+        "url": "https://www.keystoneautomotive.com/Products/Operations.aspx"
+      }
+    ]
+  },
+  {
+    "path": "/land-n-sea-kellogg-marine-coil-cut-yield/",
+    "title": "Land ’N’ Sea / Kellogg Marine cable cut yield",
+    "summary": "Convert a marine cable coil into unbroken retail cuts. Account for unusable ends and the short remnant when comparing the selling price with each cut’s cost.",
+    "tool": "margin",
+    "mini": "dist-coil",
+    "preset": {
+      "title": "Measure the yield from one coil",
+      "fields": [
+        {
+          "key": "length",
+          "label": "Purchased coil length (ft)",
+          "value": "250"
+        },
+        {
+          "key": "reserve",
+          "label": "Unusable or reserved length (ft)",
+          "value": "6"
+        },
+        {
+          "key": "cut",
+          "label": "Length per unbroken retail cut (ft)",
+          "value": "30"
+        },
+        {
+          "key": "cost",
+          "label": "Cost of the complete coil (USD)",
+          "value": "328"
+        },
+        {
+          "key": "retail",
+          "label": "Pre-tax retail per complete cut (USD)",
+          "value": "65"
+        }
+      ]
+    },
+    "steps": [
+      "Confirm cable gauge, conductor count, insulation and coil length on the marine distributor quote. Enter every length in feet. Set aside demonstrably damaged ends or stock reserved for shop use.",
+      "A 250-foot coil with 6 feet reserved yields eight continuous 30-foot cuts. Four usable feet remain. At $328 per coil, assigning the entire cost to the complete cuts gives $41 per cut.",
+      "Change the retail cut length before setting a fixed-cut price. Keep the leftover footage in a separate bin if it has a resale use and allocate its value separately."
+    ],
+    "faq": [
+      {
+        "q": "Can two short ends count as one retail cut?",
+        "a": "A customer ordering a continuous length needs one uninterrupted piece. Run each partly used coil separately and add the complete cuts."
+      },
+      {
+        "q": "Is $41 the cost of any 30 feet sold by the foot?",
+        "a": "It is the cost per complete cut in this worked example when the remnant earns nothing. For measured-by-the-foot sales, use the shop’s actual usable footage and remnant policy."
+      }
+    ],
+    "related": [
+      "/for/marine-supply/",
+      "/case-pack-unit-cost-calculator/",
+      "/clover-inventory-price-type/"
+    ],
+    "sources": [
+      {
+        "title": "Land ’N’ Sea marine distribution",
+        "url": "https://www.landnsea.com/"
+      },
+      {
+        "title": "Land ’N’ Sea and Kellogg Marine location directory",
+        "url": "https://www.landnsea.com/content/WH_Locations.pdf"
+      }
+    ]
+  },
+  {
+    "path": "/sysco-us-foods-case-to-serving-yield/",
+    "title": "Sysco / US Foods case-to-each portion cost",
+    "summary": "Turn inner-pack ounces and a measured prep yield into the count and ingredient cost of whole portions. Check whether a case-price change reaches the menu.",
+    "tool": "margin",
+    "mini": "dist-portion",
+    "preset": {
+      "title": "Portion one foodservice case",
+      "fields": [
+        {
+          "key": "cost",
+          "label": "Delivered case cost (USD)",
+          "value": "54"
+        },
+        {
+          "key": "packs",
+          "label": "Inner packs per case",
+          "value": "6"
+        },
+        {
+          "key": "oz",
+          "label": "Net weight per inner pack (oz)",
+          "value": "40"
+        },
+        {
+          "key": "yield",
+          "label": "Measured usable yield (%)",
+          "value": "90"
+        },
+        {
+          "key": "serving",
+          "label": "Prepared weight per serving (oz)",
+          "value": "5"
+        }
+      ]
+    },
+    "steps": [
+      "Read the two quantities separately. Six 40-ounce packs contain 240 ounces before prep. Use net weight, and use a measured cooked or drained yield appropriate to the ingredient and serving specification.",
+      "At 90% yield, the case produces 216 usable ounces. Forty-three complete five-ounce portions leave one ounce. A $54 case contributes about $1.26 of ingredient cost to each full portion.",
+      "Enter 100% for a fully usable product. For a variable-weight shipment, use actual net weight and its extended invoice cost. Other recipe ingredients, labor and waste after service need separate entries."
+    ],
+    "faq": [
+      {
+        "q": "Should the inner-pack field contain the case count or serving count?",
+        "a": "Enter the number of packages in one case. The worksheet multiplies this count by the net ounces on each package before applying prep yield."
+      },
+      {
+        "q": "What if a kitchen cannot pool leftovers from opened packs?",
+        "a": "Run the worksheet for one pack using its allocated cost and multiply the resulting whole portions by the pack count. The case worksheet assumes product can be pooled before portioning."
+      },
+      {
+        "q": "How do I convert a master case of produce into smaller prep portions for daily kitchen use?",
+        "a": "Multiply the number of inner packs by their net weight, then apply your measured prep yield. Divide the usable weight by your standard portion and count complete portions. Use the same weight unit throughout."
+      }
+    ],
+    "related": [
+      "/case-pack-unit-cost-calculator/",
+      "/for/restaurant-equipment/",
+      "/clover-inventory-price-type/"
+    ],
+    "sources": [
+      {
+        "title": "Sysco on foodservice pack sizes",
+        "url": "https://foodie.sysco.com/sysco-foodie/small-packs/"
+      },
+      {
+        "title": "US Foods inventory companion",
+        "url": "https://www.usfoods.com/content/dam/usf/pdf/E-Commerce/moxe/US_Foods_Inventory_Companion.pdf"
+      }
+    ]
+  },
+  {
+    "path": "/orgill-do-it-best-fastener-repack/",
+    "title": "Orgill / Do it Best fastener carton-to-bag calculator",
+    "summary": "Plan a hardware bin refill from master cartons. Convert box counts into retail bags, price the bag and label, and see the loose pieces left after packing.",
+    "tool": "margin",
+    "mini": "dist-bin",
+    "preset": {
+      "title": "Plan a bagging run",
+      "fields": [
+        {
+          "key": "cost",
+          "label": "Master carton cost (USD)",
+          "value": "96"
+        },
+        {
+          "key": "boxes",
+          "label": "Inner boxes in one carton",
+          "value": "8"
+        },
+        {
+          "key": "pieces",
+          "label": "Fasteners in each box",
+          "value": "100"
+        },
+        {
+          "key": "bag",
+          "label": "Fasteners in each retail bag",
+          "value": "12"
+        },
+        {
+          "key": "target",
+          "label": "Retail bags to prepare",
+          "value": "70"
+        },
+        {
+          "key": "bagCost",
+          "label": "Packaging cost per bag (USD)",
+          "value": "0.08"
+        }
+      ]
+    },
+    "steps": [
+      "Match the fastener diameter, thread, length, finish and grade. Record the inner-box count and pieces per box from the exact master-carton quote. A box-priced line needs converting to a full carton cost first.",
+      "Eight 100-count boxes make 800 pieces. A 70-bag run at 12 per bag needs 840 pieces, so the example order takes two cartons and leaves 760 fasteners in stock.",
+      "At $96 per carton the fasteners cost $1.44 per bag. Adding eight cents for the bag and label brings the packed material cost to $1.52. Track staff packing time separately."
+    ],
+    "faq": [
+      {
+        "q": "Do leftover screws make this bagging run more expensive?",
+        "a": "The second carton increases cash needed for the order. Pieces held for a future refill remain inventory, so only the fasteners consumed enter the per-bag material cost."
+      },
+      {
+        "q": "What if the distributor lists fasteners by weight?",
+        "a": "Obtain an actual piece count for the same size and grade. A weight estimate alone cannot establish how many complete retail bags you can promise."
+      }
+    ],
+    "related": [
+      "/for/hardware-stores/",
+      "/case-pack-unit-cost-calculator/",
+      "/square-item-library-token-check/"
+    ],
+    "sources": [
+      {
+        "title": "Orgill wholesale distribution",
+        "url": "https://www.orgill.com/"
+      },
+      {
+        "title": "Do it Best hardware catalog",
+        "url": "https://www.doitbest.com/"
+      }
+    ]
+  },
+  {
+    "path": "/ferguson-hajoca-pipe-hundred-feet-vs-stick/",
+    "title": "Ferguson / Hajoca pipe quote per 100 ft vs. per stick",
+    "summary": "Put a hundred-foot pipe rate and a full-length stick quote on the same job takeoff. See purchased footage, excess length and extended cost under each quote.",
+    "tool": "merge",
+    "mini": "dist-pipe",
+    "preset": {
+      "title": "Price full stock lengths for a takeoff",
+      "fields": [
+        {
+          "key": "feet",
+          "label": "Required usable project footage (ft)",
+          "value": "86"
+        },
+        {
+          "key": "stick",
+          "label": "Stock length for both quotes (ft)",
+          "value": "20"
+        },
+        {
+          "key": "rate",
+          "label": "Quoted rate per 100 ft (USD)",
+          "value": "375"
+        },
+        {
+          "key": "quote",
+          "label": "Quoted price per full stick (USD)",
+          "value": "78"
+        }
+      ]
+    },
+    "steps": [
+      "Verify material, nominal size, wall type and end treatment. Confirm whether the unit code on each quote means per hundred feet or per length. Enter either supplier’s quote on the appropriate basis.",
+      "For an 86-foot takeoff using 20-foot lengths, budget five sticks, or 100 purchased feet. A $375 hundred-foot quote totals $375. A $78 stick quote totals $390 for the same stock.",
+      "Check the actual cut list before placing the order. Fourteen feet of gross excess may fall into separate offcuts. Takeoffs with long uninterrupted runs can require additional sticks."
+    ],
+    "faq": [
+      {
+        "q": "Does a price per hundred feet require buying 100 feet at a time?",
+        "a": "The pricing basis and the ordering multiple are separate. This worksheet assumes full sticks can be ordered and the hundred-foot price is prorated to purchased footage. Confirm that assumption on the quote."
+      },
+      {
+        "q": "Will the footage result account for saw kerf or several different cut lengths?",
+        "a": "The calculator rounds aggregate footage up to full sticks. Model the individual cuts, kerf and reusable remnants separately before committing to a fabrication plan."
+      }
+    ],
+    "related": [
+      "/for/plumbing-and-tools/",
+      "/compare-wholesale-price-sheets/",
+      "/quickbooks-netsuite-item-cost-diff/"
+    ],
+    "sources": [
+      {
+        "title": "Ferguson 20-foot copper tube example",
+        "url": "https://www.ferguson.com/product/1-1%2F2-in.-x-20-ft.-type-l-hard-copper-tube-lhardj20/38327.html"
+      },
+      {
+        "title": "Hajoca pipe and tubing",
+        "url": "https://hajocagt.com/pipe-tubing/"
+      }
+    ]
+  },
+  {
+    "path": "/phillips-pet-animal-supply-mixed-tray-bundle/",
+    "title": "Phillips Pet / Animal Supply mixed-tray bundle cost",
+    "summary": "Cost a two-flavor pet-food bundle from separately priced trays. Check which flavor runs out first and how much of each tray remains after assembly.",
+    "tool": "margin",
+    "mini": "dist-variety",
+    "preset": {
+      "title": "Assemble two-flavor bundles",
+      "fields": [
+        {
+          "key": "aCost",
+          "label": "Flavor A tray cost (USD)",
+          "value": "33.60"
+        },
+        {
+          "key": "aUnits",
+          "label": "Cans in flavor A tray",
+          "value": "24"
+        },
+        {
+          "key": "aUse",
+          "label": "Flavor A cans per bundle",
+          "value": "2"
+        },
+        {
+          "key": "bCost",
+          "label": "Flavor B tray cost (USD)",
+          "value": "21.60"
+        },
+        {
+          "key": "bUnits",
+          "label": "Cans in flavor B tray",
+          "value": "12"
+        },
+        {
+          "key": "bUse",
+          "label": "Flavor B cans per bundle",
+          "value": "1"
+        }
+      ]
+    },
+    "steps": [
+      "Match the intended can sizes and flavors to their separate distributor item numbers. Enter one tray of each. Set the number of cans of each flavor required for one finished bundle.",
+      "A tray of 24 cans at $33.60 supplies two $1.40 cans per bundle. A 12-can tray at $21.60 supplies one $1.80 can. The worked bundle costs $4.60 in consumed stock and the two trays fill 12 bundles.",
+      "Try changing the mix to one A and two B. Flavor B then limits assembly to six complete bundles and 18 A cans remain. Keep those cans on the original inventory item and track expiry by lot."
+    ],
+    "faq": [
+      {
+        "q": "What happens when one flavor is out of stock?",
+        "a": "If either tray cannot supply its required quantity, no complete bundle is available. Hold the bundle listing or change its documented contents before substituting an item."
+      },
+      {
+        "q": "Can I use the average of the two tray unit costs?",
+        "a": "Weight each flavor by the number of cans actually included. An equal average distorts the cost of a two-to-one flavor mix, especially when trays have different counts."
+      },
+      {
+        "q": "My older tray sheet says Animal Supply Company. Which item number should I enter?",
+        "a": "Pet Food Experts acquired select Animal Supply Company assets in 2025. Confirm the current tray SKU, flavor, pack count and net cost on your current supplier quote before reusing an older cost."
+      },
+      {
+        "q": "How should I handle short-dated cans in a bundle run?",
+        "a": "Count usable cans of each flavor before promising bundles. If a tray has short-dated stock, set it aside for a separate run and account for the tray cost once. The example assumes every can entered is saleable."
+      }
+    ],
+    "related": [
+      "/for/equestrian-and-pet/",
+      "/merge-multiple-supplier-csv-files/",
+      "/woocommerce-variable-product-sku-price/"
+    ],
+    "sources": [
+      {
+        "title": "Phillips Pet Food & Supplies",
+        "url": "https://www.phillipspet.com/about-phillips/"
+      },
+      {
+        "title": "Pet Food Experts on the Animal Supply Company asset purchase",
+        "url": "https://www.petfoodexperts.com/about"
+      }
+    ]
+  },
+  {
+    "path": "/breakthru-beverage-split-case-bottle-reorder/",
+    "title": "Breakthru Beverage split-case vs. sealed-case bottle cost",
+    "summary": "Compare an exact bottle replenishment against rounding up to sealed cases. Enter the case price, loose-bottle quote and any confirmed split-line fee.",
+    "tool": "margin",
+    "mini": "dist-bottle",
+    "preset": {
+      "title": "Price one bottle replenishment",
+      "fields": [
+        {
+          "key": "size",
+          "label": "Bottles in one case",
+          "value": "12"
+        },
+        {
+          "key": "need",
+          "label": "Bottles needed for this reorder",
+          "value": "17"
+        },
+        {
+          "key": "cost",
+          "label": "Sealed case price (USD)",
+          "value": "144"
+        },
+        {
+          "key": "each",
+          "label": "Loose bottle price (USD)",
+          "value": "14"
+        },
+        {
+          "key": "fee",
+          "label": "One fee for a split line (USD)",
+          "value": "3"
+        }
+      ]
+    },
+    "steps": [
+      "Check the exact brand, expression, vintage where applicable, and bottle volume. Use the quoted case count and loose-bottle price for that item. Confirm split-case availability on the specific account.",
+      "Seventeen bottles can be ordered as a 12-bottle case plus five loose bottles. At $144 per case, $14 per loose bottle and one $3 split fee, the exact quantity costs $217. Two sealed cases cost $288 and add seven bottles to stock.",
+      "Compare the cash difference with shelf space and expected sell-through. If the reorder is already a case multiple, the tool applies no loose-bottle fee. Enter freight and deposit adjustments separately."
+    ],
+    "faq": [
+      {
+        "q": "Where does a per-bottle split surcharge go?",
+        "a": "Add that charge to the loose bottle price if it applies to each loose bottle. Use the separate fee field only for a charge applied once to the split line."
+      },
+      {
+        "q": "Can I use this to compare 750 mL and one-liter cases?",
+        "a": "The two purchasing choices must refer to the same bottle SKU and volume. Compare different sizes by a common volume first and review the retail assortment separately."
+      },
+      {
+        "q": "How do I compare the sealed-case quote with my bottle selling price?",
+        "a": "Divide the case quote by its saleable bottle count. For gross margin at the shelf, subtract that cost from the single-bottle selling price and divide by the selling price. A split-case fee changes the cost of the loose-bottle order."
+      }
+    ],
+    "related": [
+      "/for/wine-and-spirits/",
+      "/case-pack-unit-cost-calculator/",
+      "/lightspeed-r-x-cost-import/"
+    ],
+    "sources": [
+      {
+        "title": "Breakthru Beverage Group distribution",
+        "url": "https://www.breakthrubev.com/about"
+      }
+    ]
+  }
+]
