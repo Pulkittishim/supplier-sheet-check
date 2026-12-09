@@ -224,7 +224,19 @@
     if (utf8Length(text) > MAX_BYTES) throw fail('INPUT_TOO_LARGE', 'Input exceeds 2 MiB');
     if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
 
-    var records = parseCsv(text);
+    return analyzeRecords(parseCsv(text));
+  }
+
+  function analyzeParsedSheet(table) {
+    if (!Array.isArray(table.headers) || !Array.isArray(table.rows)) throw fail('INVALID_INPUT', 'Choose a delimited supplier sheet');
+    if (table.rows.length > MAX_ROWS) throw fail('TOO_MANY_ROWS', 'More than ' + MAX_ROWS + ' data rows');
+    var records = [{cells:table.headers}].concat(table.rows.map(function(row) {
+      return {line:row.line, cells:row.cells.map(function(cell) { return cell.text; })};
+    }));
+    return analyzeRecords(records);
+  }
+
+  function analyzeRecords(records) {
     if (records.length === 0) throw fail('EMPTY_INPUT', 'No header row found');
     var index = mapHeaders(records[0].cells);
     var width = records[0].cells.length;
@@ -290,5 +302,6 @@
   }
 
   globalThis.analyzeCsv = analyzeCsv;
-  if (typeof module !== 'undefined' && module.exports) module.exports = { analyzeCsv: analyzeCsv };
+  globalThis.analyzeParsedSheet = analyzeParsedSheet;
+  if (typeof module !== 'undefined' && module.exports) module.exports = { analyzeCsv: analyzeCsv, analyzeParsedSheet: analyzeParsedSheet };
 })();
