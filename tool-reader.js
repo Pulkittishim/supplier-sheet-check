@@ -1,4 +1,4 @@
-/* Local-only UTF-8 CSV and SpreadsheetML reader. No files leave this page. */
+/* Local-only delimited text and SpreadsheetML reader. No files leave this page. */
 (function () {
   "use strict";
   const MAX_FILE = 6 * 1024 * 1024, MAX_XML = 20 * 1024 * 1024;
@@ -24,26 +24,75 @@
     if(rows.some(r=>r.cells.slice(headers.length).some(c=>c && c.text!==""))) throw Error("A row extends beyond its headers. Check the delimiter and column labels.");
     return {name,headers,rows};
   }
-  function csv(text,name="CSV") {
-    if(text.charCodeAt(0)===0xfeff) text=text.slice(1);
-    if(text.includes("\0")) throw Error("Use UTF-8 CSV without binary content.");
-    const out=[]; let row=[],field="",quoted=false,closed=false,physical=1,start=1,total=0;
-    function pushCell(){ if(row.length>=MAX_COLS || ++total>MAX_CELLS) throw Error("The sheet exceeds the browser column or cell limit."); row.push(cell(field)); field=""; closed=false; }
-    function pushRow(){pushCell();out.push({line:start,cells:row});row=[];if(out.length>MAX_ROWS+1) throw Error("Use a sheet of 25,000 data rows or fewer.");}
+  function* csvRecords(text,separator,firstLine) {
+    let row=[],field="",quoted=false,closed=false,physical=firstLine,start=firstLine,total=0,rowCount=0;
+    function pushCell(){ if(row.length>=MAX_COLS || ++total>MAX_CELLS) throw new RangeError("The sheet exceeds the browser column or cell limit."); row.push(cell(field)); field=""; closed=false; }
+    function finishRow(){
+      pushCell();
+      if(++rowCount>MAX_ROWS+1)throw new RangeError("Use a sheet of 25,000 data rows or fewer.");
+      const record={line:start,cells:row};
+      row=[];
+      return record;
+    }
     for(let i=0;i<text.length;i++){
       const c=text[i],eol=c==="\r"||c==="\n",crlf=c==="\r"&&text[i+1]==="\n";
       if(quoted) {
         if(c==='"') {if(text[i+1]==='"'){field+='"';i++;}else{quoted=false;closed=true;}}
         else{field+=c;if(eol){if(crlf){field+="\n";i++;}physical++;}}
-      } else if(c===","){pushCell();}
-      else if(eol){pushRow();if(crlf)i++;start=++physical;}
+      } else if(c===separator){pushCell();}
+      else if(eol){yield finishRow();if(crlf)i++;start=++physical;}
       else if(closed){throw Error("Invalid CSV quoting near line "+physical+".");}
       else if(c==='"'){if(field)throw Error("Unexpected quote near line "+physical+".");quoted=true;}
       else {field+=c;}
     }
     if(quoted) throw Error("CSV ends inside a quoted field.");
-    if(row.length||field||closed) pushRow();
-    return finish(out,name);
+    if(row.length||field||closed)yield finishRow();
+  }
+  const separators=[",",";","\t"];
+  function inferSeparator(text) {
+    const possible=[];
+    for(const separator of separators){
+      const records=csvRecords(text,separator,1);
+      try {
+        let header=records.next();
+        while(!header.done&&!header.value.cells.some(c=>c.text.trim()))header=records.next();
+        if(!header.done&&header.value.cells.length>1)
+          possible.push({separator,width:header.value.cells.length,records});
+      } catch(error) {
+        if(error instanceof RangeError)throw error;
+        // A quote placement can invalidate only this interpretation.
+      }
+    }
+    if(possible.length<2)return possible[0]?.separator??",";
+    const consistent=possible.filter(({records,width})=>{
+      let matching=0;
+      try {
+        for(const record of records){
+          if(!record.cells.some(c=>c.text.trim()))continue;
+          if(record.cells.length!==width)return false;
+          if(++matching===8)break;
+        }
+      } catch { return false; }
+      return matching>0;
+    });
+    if(consistent.length===1)return consistent[0].separator;
+    throw Error("Ambiguous CSV separator. Add sep=, or sep=; as the first line, or save tab-separated data as .tsv.");
+  }
+  function csv(text,name="CSV") {
+    if(text.charCodeAt(0)===0xfeff)text=text.slice(1);
+    if(text.includes("\0"))throw Error("Use text CSV without binary content.");
+    let firstLine=1,separator;
+    const directive=/^(?:"sep=([^\r\n])"|sep=([^\r\n]))(?:\r\n|\r|\n|$)/i.exec(text);
+    if(directive){
+      separator=directive[1]??directive[2];
+      if(!separators.includes(separator))throw Error("Unsupported Excel separator. Use a comma, semicolon or tab.");
+      text=text.slice(directive[0].length);
+      firstLine=2;
+    }else if(/^"?sep=[^,;\t\r\n]*(?:\r\n|\r|\n|$)/i.test(text))
+      throw Error("Invalid Excel separator directive. Put sep=, or sep=; alone on the first line.");
+    else if(/\.tsv$/i.test(name))separator="\t";
+    else separator=inferSeparator(text);
+    return finish(Array.from(csvRecords(text,separator,firstLine)),name);
   }
 
   function zip(bytes) {
@@ -137,7 +186,7 @@
     if(!file||file.size>MAX_FILE)throw Error("Choose a file of 6 MiB or less.");
     const bytes=new Uint8Array(await file.arrayBuffer());
     if(/\.xlsx$/i.test(file.name)) return workbook(bytes,file.name);
-    if(!/\.csv$/i.test(file.name))throw Error("Choose a CSV or XLSX file.");
+    if(!/\.(?:csv|tsv)$/i.test(file.name))throw Error("Choose a CSV, TSV or XLSX file.");
     const table=csv(decodeCSV(bytes),file.name);return {sheets:["CSV"],readSheet:async()=>table};
   }
   const api={csv,open,decodeCSV};globalThis.SheetReader=api;if(typeof module==="object"&&module.exports)module.exports=api;
