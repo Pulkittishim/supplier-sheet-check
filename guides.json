@@ -1,0 +1,1484 @@
+[
+  {
+    "path": "/fix-excel-scientific-notation-barcodes/",
+    "title": "Check a barcode shown in scientific notation",
+    "summary": "A value such as 1.23E+11 needs a source check before it can identify a product. Inspect the raw text, length and check digit here.",
+    "tool": "shopify",
+    "mini": "barcode",
+    "preset": {
+      "title": "Inspect a barcode",
+      "fields": [
+        {
+          "key": "value",
+          "label": "Barcode exactly as supplied",
+          "value": "1.23E+11"
+        }
+      ]
+    },
+    "steps": [
+      "Inspect the original CSV in a plain-text editor. If the full digits are present there, Excel may simply be displaying the value differently. Reimport the original with the barcode column set to Text.",
+      "If the source itself contains an exponent, keep that row out of product matching and request a fresh identifier export. Expanding 1.23E+11 into a long integer cannot prove the omitted digits.",
+      "Enter the confirmed original in the checker. For a GTIN it checks the length and check digit. Compare the result with the package or manufacturer record before clearing the row."
+    ],
+    "faq": [
+      {
+        "q": "Will widening the Excel column recover the barcode?",
+        "a": "Widening can reveal an intact value hidden by display formatting. Digits already discarded during numeric conversion require a separate source."
+      },
+      {
+        "q": "Does a passing check digit identify the product?",
+        "a": "It checks the structure of the number. A different item can also have a valid check digit. Reconcile the identifier to the intended trade item."
+      }
+    ],
+    "related": [
+      "/preserve-leading-zero-sku-csv/",
+      "/shopify-product-csv-validator/",
+      "/shopify-variant-barcode-scientific-notation/"
+    ],
+    "sources": [
+      {
+        "title": "Microsoft’s guide to leading zeros and long numbers",
+        "url": "https://support.microsoft.com/en-us/excel/keeping-leading-zeros-and-large-numbers"
+      },
+      {
+        "title": "GS1 General Specifications",
+        "url": "https://ref.gs1.org/standards/genspecs/"
+      }
+    ]
+  },
+  {
+    "path": "/preserve-leading-zero-sku-csv/",
+    "title": "Preserve leading zeros in a SKU column",
+    "summary": "Compare two identifier strings before joining supplier costs to your store. A numeric match can silently route the price to a different product.",
+    "tool": "shopify",
+    "mini": "identity",
+    "preset": {
+      "title": "Compare two SKU values",
+      "fields": [
+        {
+          "key": "left",
+          "label": "Supplier SKU",
+          "value": "000417"
+        },
+        {
+          "key": "right",
+          "label": "Store SKU",
+          "value": "417"
+        }
+      ]
+    },
+    "steps": [
+      "Inspect the raw text on both sides. Record the original spelling of 000417 and 417 alongside their product names, units and manufacturer references.",
+      "Load both identifier columns as text. Compare the exact characters first, then separately report pairs that become equal when the leading zeros are stripped.",
+      "Resolve the pair using a verified source cross-reference. Keep a record of both originals and test the confirmed mapping on a single item before using it in bulk."
+    ],
+    "faq": [
+      {
+        "q": "Can I pad every SKU to six digits?",
+        "a": "Only apply a documented fixed-width rule for that specific identifier namespace. A retailer can legitimately stock both 417 and 000417."
+      },
+      {
+        "q": "Does a CSV preserve the zeros on its own?",
+        "a": "The file can contain the literal zeros. The program opening the file can still infer a number and discard them. Check the raw export after saving."
+      }
+    ],
+    "related": [
+      "/fix-excel-scientific-notation-barcodes/",
+      "/compare-wholesale-price-sheets/",
+      "/excel-upc-12-leading-zero-check/"
+    ],
+    "sources": [
+      {
+        "title": "Microsoft’s guide to leading zeros and long numbers",
+        "url": "https://support.microsoft.com/en-us/excel/keeping-leading-zeros-and-large-numbers"
+      }
+    ]
+  },
+  {
+    "path": "/shopify-product-csv-validator/",
+    "title": "Validate Shopify product and variant rows",
+    "summary": "Check whether two rows share a valid product grouping or collide on a variant SKU. Then scan a complete export for price and identifier problems.",
+    "tool": "shopify",
+    "mini": "variants",
+    "preset": {
+      "title": "Check two variant rows",
+      "fields": [
+        {
+          "key": "handle1",
+          "label": "First handle",
+          "value": "canvas-apron"
+        },
+        {
+          "key": "sku1",
+          "label": "First SKU",
+          "value": "APR-S"
+        },
+        {
+          "key": "option1",
+          "label": "First size",
+          "value": "Small"
+        },
+        {
+          "key": "handle2",
+          "label": "Second handle",
+          "value": "canvas-apron"
+        },
+        {
+          "key": "sku2",
+          "label": "Second SKU",
+          "value": "APR-L"
+        },
+        {
+          "key": "option2",
+          "label": "Second size",
+          "value": "Large"
+        }
+      ]
+    },
+    "steps": [
+      "Export an existing product with variants as a column reference. Keep its handle, option names, option values and variant SKUs grouped when adding the supplier's figures.",
+      "In the sample, two apron sizes have different SKUs under one handle. Change the second size to Small to see why two rows can compete for the same option combination.",
+      "Use the full CSV validator to find repeated SKUs, suspicious barcodes and malformed prices. Review extra image rows and multi-option variants in the original export before acting on a warning."
+    ],
+    "faq": [
+      {
+        "q": "Why does a product handle appear several times?",
+        "a": "Rows can describe variants of one product or additional images. Evaluate row purpose and option combinations before treating repeated handles as a collision."
+      },
+      {
+        "q": "Is a clean preview an import test?",
+        "a": "The preview checks file-level patterns. Use your store's actual template and review the Shopify import preview for catalog-specific behavior."
+      }
+    ],
+    "related": [
+      "/fix-excel-scientific-notation-barcodes/",
+      "/for/shopify-multi-brand-stores/",
+      "/shopify-duplicate-handle-option-rows/"
+    ],
+    "sources": [
+      {
+        "title": "Shopify product CSV field reference",
+        "url": "https://help.shopify.com/en/manual/products/import-export/using-csv"
+      }
+    ]
+  },
+  {
+    "path": "/supplier-price-increase-margin-calculator/",
+    "title": "Measure margin erosion after a supplier price increase",
+    "summary": "Enter comparable pack costs and a fixed selling price to see how much gross margin changes when a new supplier sheet arrives.",
+    "tool": "margin",
+    "mini": "erosion",
+    "preset": {
+      "title": "Compare old and new costs",
+      "fields": [
+        {
+          "key": "cost1",
+          "label": "Previous pack cost (USD)",
+          "value": "120"
+        },
+        {
+          "key": "qty1",
+          "label": "Units in previous pack",
+          "value": "10"
+        },
+        {
+          "key": "cost2",
+          "label": "New pack cost (USD)",
+          "value": "150"
+        },
+        {
+          "key": "qty2",
+          "label": "Units in new pack",
+          "value": "10"
+        },
+        {
+          "key": "retail",
+          "label": "Retail per unit (USD)",
+          "value": "24"
+        }
+      ]
+    },
+    "steps": [
+      "Divide each quoted pack cost by its number of selling units. In the example, the previous unit cost is $12 and the new one is $15.",
+      "Hold the same $24 retail price for both scenarios. The old gross margin is 50% and the new gross margin is 37.5%, a decline of 12.5 percentage points.",
+      "Review exact SKU matches, pack changes and unmatched costs separately in the full tool. Use actual sales quantities and historical selling prices for a realized-profit analysis."
+    ],
+    "faq": [
+      {
+        "q": "Why use percentage points?",
+        "a": "Subtracting two margin percentages measures their point difference. A move from 50% to 37.5% is a 12.5-point fall."
+      },
+      {
+        "q": "What if cost and retail use different units?",
+        "a": "Convert both to the same physical selling unit and currency first. A case price paired with a single-unit retail price produces a misleading margin."
+      }
+    ],
+    "related": [
+      "/case-pack-unit-cost-calculator/",
+      "/gross-margin-vs-markup-calculator/"
+    ],
+    "sources": []
+  },
+  {
+    "path": "/case-pack-unit-cost-calculator/",
+    "title": "Calculate unit cost from a case or pack quote",
+    "summary": "Translate a case quote into the cost of one sellable unit. Keep enough precision to compare break packs and fractional-cent costs.",
+    "tool": "margin",
+    "mini": "pack",
+    "preset": {
+      "title": "Convert a case quote",
+      "fields": [
+        {
+          "key": "cost1",
+          "label": "Case cost (USD)",
+          "value": "18.60"
+        },
+        {
+          "key": "qty1",
+          "label": "Sellable units in the case",
+          "value": "24"
+        }
+      ]
+    },
+    "steps": [
+      "Read the unit of measure on the supplier quote. A case of 24 single units at $18.60 works out to $0.775 per unit.",
+      "If your store sells inner packs, enter the number of sellable inner packs in the case. For six four-unit packs at the same case price, the cost per inner pack is $3.10.",
+      "Use the full-precision per-unit figure for downstream margin calculations. Rounding the first example to $0.78 before multiplying by 24 would add $0.12 to the case."
+    ],
+    "faq": [
+      {
+        "q": "Should I divide an each-price by the case quantity?",
+        "a": "An explicitly quoted per-each price is already normalized. Enter a quantity of one when the quote and selling unit both refer to one item."
+      },
+      {
+        "q": "Can I include freight?",
+        "a": "You can enter a confirmed landed cost for the specific case. Apply the same freight treatment to every quote you compare."
+      }
+    ],
+    "related": [
+      "/compare-wholesale-price-sheets/",
+      "/merge-multiple-supplier-csv-files/",
+      "/unfi-kehe-case-pack-cost-change/"
+    ],
+    "sources": []
+  },
+  {
+    "path": "/gross-margin-vs-markup-calculator/",
+    "title": "Calculate gross margin and markup on the same item",
+    "summary": "Gross margin divides profit by retail. Markup divides the same profit by cost. See both percentages from a single unit-cost and selling-price pair.",
+    "tool": "margin",
+    "mini": "margin",
+    "preset": {
+      "title": "Compare margin and markup",
+      "fields": [
+        {
+          "key": "cost",
+          "label": "Unit cost (USD)",
+          "value": "60"
+        },
+        {
+          "key": "retail",
+          "label": "Unit retail (USD)",
+          "value": "100"
+        }
+      ]
+    },
+    "steps": [
+      "Subtract the $60 cost from the $100 selling price. This leaves $40 of gross profit per unit before expenses outside the supplied cost.",
+      "Divide $40 by $100 for 40% gross margin. Divide $40 by $60 for 66.67% markup. Select the denominator that matches your buying or pricing target.",
+      "Try $75 as retail. The gross profit becomes $15, so the same item has 20% margin and 25% markup. Keep the currency, unit and tax basis consistent."
+    ],
+    "faq": [
+      {
+        "q": "What happens when the cost exceeds retail?",
+        "a": "Both ratios become negative when a positive cost exceeds a positive selling price. Check the pack basis and price before treating the row as a loss."
+      },
+      {
+        "q": "Can markup be calculated with zero cost?",
+        "a": "Dividing by zero makes markup undefined. A positive selling price and confirmed zero cost still imply 100% gross margin for this calculation."
+      }
+    ],
+    "related": [
+      "/supplier-price-increase-margin-calculator/",
+      "/map-msrp-margin-checker/"
+    ],
+    "sources": []
+  },
+  {
+    "path": "/compare-wholesale-price-sheets/",
+    "title": "Compare wholesale price sheets when the case size changes",
+    "summary": "A cheaper case can conceal a higher unit cost. Normalize the old and new quote and compare their effect at today's retail price.",
+    "tool": "margin",
+    "mini": "erosion",
+    "preset": {
+      "title": "Compare two price list revisions",
+      "fields": [
+        {
+          "key": "cost1",
+          "label": "Previous case price (USD)",
+          "value": "96"
+        },
+        {
+          "key": "qty1",
+          "label": "Previous case quantity",
+          "value": "12"
+        },
+        {
+          "key": "cost2",
+          "label": "New case price (USD)",
+          "value": "90"
+        },
+        {
+          "key": "qty2",
+          "label": "New case quantity",
+          "value": "10"
+        },
+        {
+          "key": "retail",
+          "label": "Retail per unit (USD)",
+          "value": "15"
+        }
+      ]
+    },
+    "steps": [
+      "Match the same manufacturer's part and selling unit in both revisions. Check effective dates and currency, and set aside repeated or missing SKU rows.",
+      "The prior $96 case contains 12 units, or $8 each. The replacement $90 case contains 10, or $9 each. The headline case price falls while unit cost rises $1.",
+      "At $15 retail, the fixed-price margin falls from 46.67% to 40%. Review the item alongside the physical source rows and effective date before publishing a price change."
+    ],
+    "faq": [
+      {
+        "q": "What if a new sheet omits an item?",
+        "a": "Record the missing match. An omitted part could be discontinued, filtered out or renamed. An absent price is not a zero-dollar cost."
+      },
+      {
+        "q": "Which retail price should I use for a comparison?",
+        "a": "Use the retail per sellable unit that you want to hold constant. Historical profit requires the price actually charged in each period."
+      }
+    ],
+    "related": [
+      "/supplier-price-increase-margin-calculator/",
+      "/preserve-leading-zero-sku-csv/"
+    ],
+    "sources": []
+  },
+  {
+    "path": "/merge-multiple-supplier-csv-files/",
+    "title": "Merge supplier price lists by exact SKU and unit cost",
+    "summary": "Compare two comparable quotes before selecting a vendor. In a full merge, each supplier should keep its own cost, quantity and source row.",
+    "tool": "merge",
+    "mini": "quotes",
+    "preset": {
+      "title": "Compare supplier quotes",
+      "fields": [
+        {
+          "key": "cost1",
+          "label": "First vendor case price (USD)",
+          "value": "48"
+        },
+        {
+          "key": "qty1",
+          "label": "First vendor units per case",
+          "value": "12"
+        },
+        {
+          "key": "cost2",
+          "label": "Second vendor case price (USD)",
+          "value": "30"
+        },
+        {
+          "key": "qty2",
+          "label": "Second vendor units per case",
+          "value": "6"
+        }
+      ]
+    },
+    "steps": [
+      "Establish that both rows identify the same item. Use the manufacturer identifier and verified specifications, and keep each vendor's internal code separately.",
+      "Divide the first $48 quote by 12 and the second $30 quote by 6. The first quote costs $4 per unit, one dollar less than the second despite its higher case price.",
+      "Load each original file into the merger to see side-by-side results. Resolve differing descriptions, minimum orders and duplicate rows before choosing a supplier."
+    ],
+    "faq": [
+      {
+        "q": "How do I compare two vendors that use different SKU systems?",
+        "a": "Obtain a cross-reference for the same manufacturer part and physical selling unit. Matching a title alone can join different sizes or configurations."
+      },
+      {
+        "q": "Is the lowest unit cost always the cheapest purchase order?",
+        "a": "Freight, minimum orders, allowances, lead time and minimum pack multiples can change the order-level economics. Compare those against the quantity you need."
+      }
+    ],
+    "related": [
+      "/case-pack-unit-cost-calculator/",
+      "/for/hardware-stores/"
+    ],
+    "sources": []
+  },
+  {
+    "path": "/csv-formula-injection-checker/",
+    "title": "Screen spreadsheet formula prefixes in a CSV cell",
+    "summary": "Inspect a decoded field for characters that spreadsheet software may interpret as formulas. This checker treats your entry as plain text.",
+    "tool": "shopify",
+    "mini": "formula",
+    "preset": {
+      "title": "Inspect a literal cell value",
+      "fields": [
+        {
+          "key": "value",
+          "label": "Decoded field value",
+          "value": "=SUM(1,2)"
+        }
+      ]
+    },
+    "steps": [
+      "Look at the decoded field value. CSV quotation marks describe how to parse a field and can disappear when a spreadsheet opens it.",
+      "The checker flags a formula-significant prefix or leading control character. Try a regular SKU after the synthetic arithmetic example to compare the results.",
+      "Keep the original literal and its source position. Review whether a leading sign belongs to a valid code or negative numeric column before producing a text-safe working copy."
+    ],
+    "faq": [
+      {
+        "q": "Why flag a valid code such as -AX4?",
+        "a": "A leading minus can be meaningful in a vendor code. The flag prompts a review of spreadsheet interpretation without changing the original value."
+      },
+      {
+        "q": "Does surrounding a cell with CSV quotes prevent formula evaluation?",
+        "a": "CSV quoting handles delimiters and embedded line breaks. Import untrusted identifiers using an explicit text type and verify the resulting cell type in the target program."
+      }
+    ],
+    "related": [
+      "/shopify-product-csv-validator/",
+      "/woocommerce-supplier-csv-cleaner/"
+    ],
+    "sources": []
+  },
+  {
+    "path": "/map-msrp-margin-checker/",
+    "title": "Check margin against MAP and MSRP reference prices",
+    "summary": "Enter a policy’s advertised-price reference and the manufacturer's suggested retail price to compare the gross margin at each level.",
+    "tool": "margin",
+    "mini": "policy",
+    "preset": {
+      "title": "Compare three retail prices",
+      "fields": [
+        {
+          "key": "cost",
+          "label": "Unit cost (USD)",
+          "value": "48"
+        },
+        {
+          "key": "retail",
+          "label": "Proposed advertised price (USD)",
+          "value": "64"
+        },
+        {
+          "key": "map",
+          "label": "Entered MAP (USD)",
+          "value": "69"
+        },
+        {
+          "key": "msrp",
+          "label": "Entered MSRP (USD)",
+          "value": "80"
+        }
+      ]
+    },
+    "steps": [
+      "Confirm the effective policy, currency, package and channel before entering its MAP figure. Keep the MSRP in a separate reference field.",
+      "The $64 proposed price on a $48 cost yields 25% gross margin. An entered MAP of $69 sits $5 above the proposed advertised price. At $80 MSRP the gross margin is 40%.",
+      "Review exceptions and promotion dates in the supplier's actual terms. The calculator compares numeric inputs and saves no changes to advertised or selling prices."
+    ],
+    "faq": [
+      {
+        "q": "Does the calculator determine whether a promotion is permitted?",
+        "a": "It only compares the entered prices and cost. Specific product exclusions, effective dates, special promotions and channel terms require the applicable supplier policy."
+      },
+      {
+        "q": "Why keep a separate MSRP field?",
+        "a": "MSRP is a suggested retail reference. A distinct field lets you compare the economics at that level while preserving the supplier's separate advertising reference."
+      }
+    ],
+    "related": [
+      "/gross-margin-vs-markup-calculator/",
+      "/supplier-price-increase-margin-calculator/"
+    ],
+    "sources": []
+  },
+  {
+    "path": "/lightspeed-retail-price-update-check/",
+    "title": "Check a Lightspeed Retail price update before import",
+    "summary": "Model a change to unit supply price while holding current retail fixed. Keep the original X-Series product IDs in the store export used for your update.",
+    "tool": "margin",
+    "mini": "erosion",
+    "preset": {
+      "title": "Preview an X-Series supply-price change",
+      "fields": [
+        {
+          "key": "cost1",
+          "label": "Previous supply price per item (USD)",
+          "value": "18"
+        },
+        {
+          "key": "qty1",
+          "label": "Units per previous quote",
+          "value": "1"
+        },
+        {
+          "key": "cost2",
+          "label": "New supply price per item (USD)",
+          "value": "21"
+        },
+        {
+          "key": "qty2",
+          "label": "Units per new quote",
+          "value": "1"
+        },
+        {
+          "key": "retail",
+          "label": "Tax-exclusive retail per item (USD)",
+          "value": "30"
+        }
+      ]
+    },
+    "steps": [
+      "Export a working copy of the existing X-Series catalog. Preserve the generated product IDs. Follow Lightspeed's editing guide when removing stock columns from a price-only update.",
+      "Match the supplier revision to your store item. With retail held at $30, moving unit cost from $18 to $21 lowers gross margin from 40% to 30%.",
+      "Review the proposed prices against the intended catalog or price book. Validate a small set of exact product IDs before committing a larger update in Retail POS."
+    ],
+    "faq": [
+      {
+        "q": "Does this check change my Retail POS catalog?",
+        "a": "All calculations run locally. You decide which reviewed prices belong in your Lightspeed import."
+      },
+      {
+        "q": "Can I use a store price that includes sales tax?",
+        "a": "First place retail and cost on the same intended tax basis. Use tax-exclusive retail for the simple gross-margin comparison shown here."
+      }
+    ],
+    "related": [
+      "/compare-wholesale-price-sheets/",
+      "/gross-margin-vs-markup-calculator/"
+    ],
+    "sources": [
+      {
+        "title": "Lightspeed X-Series spreadsheet edits",
+        "url": "https://x-series-support.lightspeedhq.com/hc/en-us/articles/25534106295963-Editing-products-using-a-spreadsheet-file"
+      }
+    ]
+  },
+  {
+    "path": "/woocommerce-supplier-csv-cleaner/",
+    "title": "Check WooCommerce update keys before a supplier CSV import",
+    "summary": "Compare supplier and WooCommerce SKU strings before updating existing products. A trailing space or changed zero can separate otherwise similar-looking keys.",
+    "tool": "shopify",
+    "mini": "identity",
+    "preset": {
+      "title": "Compare catalog update keys",
+      "fields": [
+        {
+          "key": "left",
+          "label": "Supplier SKU",
+          "value": "GASKET-007"
+        },
+        {
+          "key": "right",
+          "label": "WooCommerce export SKU",
+          "value": "GASKET-007 "
+        }
+      ]
+    },
+    "steps": [
+      "Export the relevant products and keep their original IDs and SKUs. Create a working file containing only the fields you intend to change.",
+      "The sample store SKU ends with a nonbreaking space. The checker flags the near match. Inspect the raw records and confirm which key actually belongs to the product.",
+      "Review column mapping and the Update existing products option in WooCommerce. Keep variation identity and parent relationships intact, and test a small sample on staging."
+    ],
+    "faq": [
+      {
+        "q": "Should I remove all invisible spaces automatically?",
+        "a": "First inspect both records. Automatic normalization can collapse separate source codes. Apply a documented correction to only the rows you verified."
+      },
+      {
+        "q": "Which columns should I use for an existing-product update?",
+        "a": "Use the ID or SKU associated with the product in your WooCommerce export, and review your installed importer's mapping and matching behavior before running the update."
+      }
+    ],
+    "related": [
+      "/preserve-leading-zero-sku-csv/",
+      "/csv-formula-injection-checker/"
+    ],
+    "sources": [
+      {
+        "title": "WooCommerce product CSV importer",
+        "url": "https://woocommerce.com/document/product-csv-importer-exporter/"
+      }
+    ]
+  },
+  {
+    "path": "/for/auto-and-powersports-parts/",
+    "title": "Audit auto and powersports parts price sheets",
+    "summary": "Compare dealer costs by the unit your parts counter actually sells. A pair of brake pads, a single pad and an axle kit can carry similar descriptions.",
+    "tool": "margin",
+    "mini": "erosion",
+    "preset": {
+      "title": "Brake-pad set cost comparison",
+      "fields": [
+        {
+          "key": "cost1",
+          "label": "Old carton of sellable pad sets (USD)",
+          "value": "216"
+        },
+        {
+          "key": "qty1",
+          "label": "Pad sets in old carton",
+          "value": "12"
+        },
+        {
+          "key": "cost2",
+          "label": "New carton of sellable pad sets (USD)",
+          "value": "160"
+        },
+        {
+          "key": "qty2",
+          "label": "Pad sets in new carton",
+          "value": "8"
+        },
+        {
+          "key": "retail",
+          "label": "Retail per pad set (USD)",
+          "value": "30"
+        }
+      ]
+    },
+    "steps": [
+      "Verify the manufacturer part, fitment revision and package contents. In this example one retail SKU means a complete pad set, even though each set contains several pieces.",
+      "A $216 carton of 12 sets costs $18 per set. The replacement $160 carton of eight costs $20 per set. At the same $30 retail, gross margin moves from 40% to 33.33%.",
+      "Before updating your dealer list, isolate superseded numbers, left/right versions and kit substitutions. Preserve both part numbers with their effective dates when a vendor confirms a supersession."
+    ],
+    "faq": [
+      {
+        "q": "Can I match parts solely on year, make and model?",
+        "a": "Multiple compatible parts can differ by trim, position, manufacturer or kit contents. Match the exact sellable part and verify fitment separately."
+      },
+      {
+        "q": "How should I handle a refundable core deposit?",
+        "a": "Keep the deposit separate from the ordinary unit-cost comparison. Select a consistent documented cost basis before calculating a margin."
+      }
+    ],
+    "related": [
+      "/case-pack-unit-cost-calculator/",
+      "/compare-wholesale-price-sheets/"
+    ],
+    "sources": []
+  },
+  {
+    "path": "/for/marine-supply/",
+    "title": "Compare marine supply quotes by the sellable unit",
+    "summary": "A coil quote and a per-foot store SKU refer to different quantities. Compare the same line diameter, material, construction and length basis before ranking quotes.",
+    "tool": "merge",
+    "mini": "quotes",
+    "preset": {
+      "title": "Compare two marine line coils",
+      "fields": [
+        {
+          "key": "cost1",
+          "label": "First coil price (USD)",
+          "value": "180"
+        },
+        {
+          "key": "qty1",
+          "label": "Sellable feet in first coil",
+          "value": "600"
+        },
+        {
+          "key": "cost2",
+          "label": "Second coil price (USD)",
+          "value": "156"
+        },
+        {
+          "key": "qty2",
+          "label": "Sellable feet in second coil",
+          "value": "400"
+        }
+      ]
+    },
+    "steps": [
+      "Identify the actual selling unit on the retail SKU. For line sold by the foot, confirm coil length in feet and that both vendor quotes describe the same construction.",
+      "The first $180 coil contains 600 sellable feet and costs $0.30 per foot. A $156 coil with 400 sellable feet costs $0.39 per foot. Change a length to see how the ranking moves.",
+      "If an order is for a pre-spliced assembly, create a separate comparison that includes the finished lengths and fittings. Keep cut waste and freight visible when estimating final order cost."
+    ],
+    "faq": [
+      {
+        "q": "Can two listings with the same rope diameter be compared?",
+        "a": "Diameter alone leaves fiber, construction, strength rating, finish and packaging unresolved. Check specifications and manufacturer part references first."
+      },
+      {
+        "q": "What if the store sells the unopened coil?",
+        "a": "Use one coil as the selling unit. Compare coils with identical lengths and specifications, or show the physical differences explicitly."
+      }
+    ],
+    "related": [
+      "/merge-multiple-supplier-csv-files/",
+      "/case-pack-unit-cost-calculator/"
+    ],
+    "sources": []
+  },
+  {
+    "path": "/for/restaurant-equipment/",
+    "title": "Check restaurant equipment and smallwares unit costs",
+    "summary": "Smallwares may be quoted by the dozen, sleeve or case while the store sells an individual pan. Translate the quote into the selling unit before editing a catalog.",
+    "tool": "margin",
+    "mini": "pack",
+    "preset": {
+      "title": "Find cost per food pan",
+      "fields": [
+        {
+          "key": "cost1",
+          "label": "Master carton cost (USD)",
+          "value": "144"
+        },
+        {
+          "key": "qty1",
+          "label": "Individually sold pans in carton",
+          "value": "24"
+        }
+      ]
+    },
+    "steps": [
+      "Confirm the exact pan depth, footprint, material and manufacturer part number. A half-size pan and a matching lid can look similar in a shortened distributor title.",
+      "A master carton contains four sleeves of six pans. That gives 24 individual pans at $6 each on a $144 carton. If the sellable item is the sleeve, enter four to get $36 per sleeve.",
+      "Separate accessory bundles and replacement components from the equipment they fit. Keep any installation service, delivery surcharge or separate lid price outside the bare-pan comparison."
+    ],
+    "faq": [
+      {
+        "q": "Can a dozen and a case share the same quantity?",
+        "a": "Only when the supplier's packaging explicitly says the case contains one dozen of the same item. Use the labeled count on that source row."
+      },
+      {
+        "q": "How should I compare two similar equipment listings?",
+        "a": "Match manufacturer model, size, included accessories and applicable options. A catalog title shared across different voltage or configuration options is insufficient."
+      }
+    ],
+    "related": [
+      "/case-pack-unit-cost-calculator/",
+      "/merge-multiple-supplier-csv-files/"
+    ],
+    "sources": []
+  },
+  {
+    "path": "/for/equestrian-and-pet/",
+    "title": "Check pack changes in equestrian and pet supply feeds",
+    "summary": "An outer case can shrink while the retail pouch SKU stays the same. Recalculate against the number of complete pouches the store sells.",
+    "tool": "margin",
+    "mini": "erosion",
+    "preset": {
+      "title": "Compare treat-pouch case sizes",
+      "fields": [
+        {
+          "key": "cost1",
+          "label": "Old treat case price (USD)",
+          "value": "48"
+        },
+        {
+          "key": "qty1",
+          "label": "Retail pouches in old case",
+          "value": "12"
+        },
+        {
+          "key": "cost2",
+          "label": "New treat case price (USD)",
+          "value": "45"
+        },
+        {
+          "key": "qty2",
+          "label": "Retail pouches in new case",
+          "value": "10"
+        },
+        {
+          "key": "retail",
+          "label": "Retail per pouch (USD)",
+          "value": "8"
+        }
+      ]
+    },
+    "steps": [
+      "Check flavor, net weight, retail barcode and package count. Compare the same selling unit across feed revisions. A weight change belongs in a separate item review.",
+      "The previous case cost $4 per pouch. The new ten-pouch case at $45 costs $4.50 per pouch. At an unchanged $8 retail, gross margin falls from 50% to 43.75%.",
+      "Keep case barcodes separate from pouch barcodes. For tack and apparel, preserve size and color variants so a cost for one boot size does not overwrite a family of SKUs."
+    ],
+    "faq": [
+      {
+        "q": "Can I compare two different bag weights as the same SKU?",
+        "a": "A cost-per-pound analysis may help a buyer evaluate alternatives. For a catalog update, confirm whether each weight has its own identifier and selling price."
+      },
+      {
+        "q": "Should a case barcode replace a pouch barcode?",
+        "a": "Confirm which packaging level the store scans. A shipping case can have a different identifier from the individual retail pouch inside it."
+      }
+    ],
+    "related": [
+      "/supplier-price-increase-margin-calculator/",
+      "/preserve-leading-zero-sku-csv/"
+    ],
+    "sources": []
+  },
+  {
+    "path": "/for/janitorial-supply/",
+    "title": "Compare janitorial dispenser and refill costs",
+    "summary": "Rolls per carton can change independently of sheet count and dispenser fit. Rank two quotes only after confirming they supply equivalent refills.",
+    "tool": "merge",
+    "mini": "quotes",
+    "preset": {
+      "title": "Compare two refill-roll cases",
+      "fields": [
+        {
+          "key": "cost1",
+          "label": "First case price (USD)",
+          "value": "72"
+        },
+        {
+          "key": "qty1",
+          "label": "Equivalent rolls in first case",
+          "value": "12"
+        },
+        {
+          "key": "cost2",
+          "label": "Second case price (USD)",
+          "value": "52"
+        },
+        {
+          "key": "qty2",
+          "label": "Equivalent rolls in second case",
+          "value": "8"
+        }
+      ]
+    },
+    "steps": [
+      "Check ply, roll length, sheet dimensions and dispenser compatibility before comparing a refill. Distinguish sold rolls from shipping cases and dispenser hardware.",
+      "A 12-roll $72 case costs $6 per roll. An eight-roll $52 case costs $6.50 per roll. For twelve equivalent rolls the unit-cost difference is $6, before rounding to order multiples.",
+      "For chemicals, use the labeled dilution and verified usable volume for a separate cost-per-ready-to-use-unit comparison. A bottle of concentrate and a bottle of ready-to-use cleaner need different bases."
+    ],
+    "faq": [
+      {
+        "q": "Can I compare paper products solely by rolls per case?",
+        "a": "Different sheet counts or lengths can hide a material difference. Compare verified equivalent rolls or restate the offers on a common area or usable-sheet basis."
+      },
+      {
+        "q": "Where should a dispenser rebate be entered?",
+        "a": "Keep a conditional rebate separate until the contract states how it applies to the specific order. Document your allocation if you use an adjusted landed cost."
+      }
+    ],
+    "related": [
+      "/merge-multiple-supplier-csv-files/",
+      "/case-pack-unit-cost-calculator/"
+    ],
+    "sources": []
+  },
+  {
+    "path": "/for/plumbing-and-tools/",
+    "title": "Check plumbing and tool supply carton prices",
+    "summary": "Convert box prices for a documented fitting into prices per fitting. Preserve thread type, size and material when comparing similar distributor descriptions.",
+    "tool": "margin",
+    "mini": "pack",
+    "preset": {
+      "title": "Convert a fitting-box quote",
+      "fields": [
+        {
+          "key": "cost1",
+          "label": "Box of brass couplings (USD)",
+          "value": "87.50"
+        },
+        {
+          "key": "qty1",
+          "label": "Individual couplings in box",
+          "value": "25"
+        }
+      ]
+    },
+    "steps": [
+      "Match the brass coupling's manufacturer part number, nominal size and connection type to the store SKU. Confirm that the listed cost covers the entire supplier box.",
+      "A box of 25 at $87.50 costs $3.50 per coupling. If the store instead sells complete bags of five, one box contains five sellable bags at $17.50 each.",
+      "Quarantine rows where an elbow, reducing coupling or alternate thread standard shares the same abbreviated description. For tools, check whether the offer contains the bare tool or a kit."
+    ],
+    "faq": [
+      {
+        "q": "Can a vendor's ‘EA’ code mean a whole bag?",
+        "a": "Yes, a vendor can define its sellable item as a bag or kit. Check the ordering description and packaging information before choosing the conversion."
+      },
+      {
+        "q": "Should I convert tools with batteries into a bare-tool unit cost?",
+        "a": "Keep the two configurations separate unless the supplier documents a comparable component allocation. Batteries, chargers and cases change the contents being priced."
+      }
+    ],
+    "related": [
+      "/case-pack-unit-cost-calculator/",
+      "/preserve-leading-zero-sku-csv/"
+    ],
+    "sources": []
+  },
+  {
+    "path": "/for/bike-shops/",
+    "title": "Check bike shop parts costs by pair, set or each",
+    "summary": "Supplier sheets can quote an inner cable by the box or a brake pad by the pair. Confirm the precise retail package before comparing dealer costs.",
+    "tool": "margin",
+    "mini": "erosion",
+    "preset": {
+      "title": "Compare inner-cable box revisions",
+      "fields": [
+        {
+          "key": "cost1",
+          "label": "Previous box cost (USD)",
+          "value": "90"
+        },
+        {
+          "key": "qty1",
+          "label": "Equivalent inner cables in old box",
+          "value": "50"
+        },
+        {
+          "key": "cost2",
+          "label": "New box cost (USD)",
+          "value": "80"
+        },
+        {
+          "key": "qty2",
+          "label": "Equivalent inner cables in new box",
+          "value": "40"
+        },
+        {
+          "key": "retail",
+          "label": "Retail per cable (USD)",
+          "value": "4"
+        }
+      ]
+    },
+    "steps": [
+      "Verify cable type, length, head and finish. A brake cable and a shift cable can share a distributor title fragment while fitting different applications.",
+      "The $90 box of 50 puts cost at $1.80 per cable. The $80 box of 40 raises it to $2.00. At $4 retail the gross margin falls from 55% to 50%.",
+      "Keep a supplier-confirmed part cross-reference beside the pricing revision. Treat workshop labor, bundled housing and separately sold ferrules as distinct lines unless the quote covers a complete kit."
+    ],
+    "faq": [
+      {
+        "q": "Can the checker compare a service package with a parts SKU?",
+        "a": "First separate the documented material cost and selling unit. A workshop package can combine components and labor that are absent from the supplier sheet."
+      },
+      {
+        "q": "How do I handle a replaced manufacturer part number?",
+        "a": "Retain the old and new identifiers and their effective date. Verify compatibility and package contents before creating a mapping."
+      }
+    ],
+    "related": [
+      "/compare-wholesale-price-sheets/",
+      "/for/auto-and-powersports-parts/"
+    ],
+    "sources": []
+  },
+  {
+    "path": "/for/hardware-stores/",
+    "title": "Compare hardware fastener prices across box quantities",
+    "summary": "Compare fasteners using the exact thread, grade and finish. Per-piece math makes a 100-piece box and a 250-piece box comparable on price.",
+    "tool": "merge",
+    "mini": "quotes",
+    "preset": {
+      "title": "Compare two fastener boxes",
+      "fields": [
+        {
+          "key": "cost1",
+          "label": "First box price (USD)",
+          "value": "14.00"
+        },
+        {
+          "key": "qty1",
+          "label": "Fasteners in first box",
+          "value": "100"
+        },
+        {
+          "key": "cost2",
+          "label": "Second box price (USD)",
+          "value": "32.50"
+        },
+        {
+          "key": "qty2",
+          "label": "Fasteners in second box",
+          "value": "250"
+        }
+      ]
+    },
+    "steps": [
+      "Verify diameter, thread pitch, length, head, grade and finish. Require supplier-documented piece counts for both boxes. Keep weight-priced bulk items in their own comparison.",
+      "A $14 box of 100 costs $0.14 per piece. The $32.50 box of 250 costs $0.13 per piece. These quotes differ by one cent per fastener before freight.",
+      "If the store sells 10-piece bags, map both unit costs to ten pieces before checking retail margin. Consider how many complete vendor boxes the next purchase actually requires."
+    ],
+    "faq": [
+      {
+        "q": "Can I convert a pound of screws into a piece count?",
+        "a": "Use a documented count or verified item weight for that exact fastener and grade. A generic screws-per-pound estimate can misstate the cost."
+      },
+      {
+        "q": "Can the lower unit price still cost more today?",
+        "a": "Yes. Buying a larger box can increase cash outlay and leave unused pieces. Check the required order multiple against demand."
+      }
+    ],
+    "related": [
+      "/merge-multiple-supplier-csv-files/",
+      "/case-pack-unit-cost-calculator/"
+    ],
+    "sources": []
+  },
+  {
+    "path": "/for/wine-and-spirits/",
+    "title": "Compare wine and spirits case costs per bottle",
+    "summary": "A six-bottle case and a twelve-bottle case can carry very different invoice totals. Compare each using the same bottle size, release and price basis.",
+    "tool": "margin",
+    "mini": "erosion",
+    "preset": {
+      "title": "Compare two bottle-case quotes",
+      "fields": [
+        {
+          "key": "cost1",
+          "label": "Previous case price (USD)",
+          "value": "144"
+        },
+        {
+          "key": "qty1",
+          "label": "Bottles in previous case",
+          "value": "12"
+        },
+        {
+          "key": "cost2",
+          "label": "New case price (USD)",
+          "value": "78"
+        },
+        {
+          "key": "qty2",
+          "label": "Bottles in new case",
+          "value": "6"
+        },
+        {
+          "key": "retail",
+          "label": "Tax-exclusive bottle retail (USD)",
+          "value": "20"
+        }
+      ]
+    },
+    "steps": [
+      "Confirm the same producer, release or vintage, bottle size and sellable unit. Keep allowance periods and freight treatment aligned across the two prices.",
+      "The previous case cost $12 per bottle and the new case costs $13. At $20 bottle retail the margin moves from 40% to 35%, even though the case invoice total falls.",
+      "If the offer is a mixed case, obtain documented per-item allocations. Separate bottle deposits and jurisdiction-specific amounts from ordinary merchandise cost using your accounting basis."
+    ],
+    "faq": [
+      {
+        "q": "Can I use this to compare 750 mL and 1 L bottles?",
+        "a": "For a purchasing comparison, convert both to a common volume first. Keep their distinct sellable bottle identifiers for catalog updates."
+      },
+      {
+        "q": "How should a temporary case discount be treated?",
+        "a": "Record its eligible quantity, date and product. Keep a second scenario at regular cost so a promotion does not silently become the ongoing catalog cost."
+      }
+    ],
+    "related": [
+      "/case-pack-unit-cost-calculator/",
+      "/supplier-price-increase-margin-calculator/",
+      "/rndc-southern-glazers-case-to-bottle-margin/"
+    ],
+    "sources": []
+  },
+  {
+    "path": "/for/shopify-multi-brand-stores/",
+    "title": "Check variant identity in a multi-brand Shopify catalog",
+    "summary": "Two vendors can use the same short SKU for unrelated goods. Check the product group, option values and vendor cross-reference before applying a price update.",
+    "tool": "shopify",
+    "mini": "variants",
+    "preset": {
+      "title": "Check two supplier variant records",
+      "fields": [
+        {
+          "key": "handle1",
+          "label": "First product handle",
+          "value": "ridge-mug"
+        },
+        {
+          "key": "sku1",
+          "label": "First variant SKU",
+          "value": "BLU-01"
+        },
+        {
+          "key": "option1",
+          "label": "First finish",
+          "value": "Glazed blue"
+        },
+        {
+          "key": "handle2",
+          "label": "Second product handle",
+          "value": "harbor-flask"
+        },
+        {
+          "key": "sku2",
+          "label": "Second variant SKU",
+          "value": "BLU-01"
+        },
+        {
+          "key": "option2",
+          "label": "Second finish",
+          "value": "Matte blue"
+        }
+      ]
+    },
+    "steps": [
+      "Export the affected products and variants. Preserve the handle, option values, brand, store SKU and each vendor's source SKU as distinct fields in your working file.",
+      "The sample uses BLU-01 on a mug and a flask. Their different handles and finishes expose a collision that a SKU-only join would miss. Edit the second sample SKU to test a verified mapping.",
+      "Maintain a cross-reference per supplier, and price only the resolved variant rows. For a full batch, investigate duplicated barcodes and repeated options before preparing a store import."
+    ],
+    "faq": [
+      {
+        "q": "If two vendors share an SKU, should I add brand prefixes in Shopify?",
+        "a": "First build an explicit cross-reference to the actual store variants. Changing a store SKU can affect fulfillment and inventory integrations, so test any renaming separately."
+      },
+      {
+        "q": "Can one handle refer to multiple legitimate variant rows?",
+        "a": "Yes. A product can have multiple option combinations under one handle. Check each row's options and SKU to distinguish variants from an accidental duplicate."
+      }
+    ],
+    "related": [
+      "/shopify-product-csv-validator/",
+      "/merge-multiple-supplier-csv-files/"
+    ],
+    "sources": [
+      {
+        "title": "Shopify product CSV field reference",
+        "url": "https://help.shopify.com/en/manual/products/import-export/using-csv"
+      }
+    ]
+  },
+  {
+    "path": "/shopify-variant-barcode-scientific-notation/",
+    "title": "Shopify Variant Barcode showing 1.23E+11",
+    "summary": "Compare the raw barcode field with an independently confirmed identifier. See whether the apparent match survives a character-by-character check or only appears after rounding.",
+    "tool": "shopify",
+    "mini": "shop-barcode-source",
+    "preset": {
+      "title": "Compare an exponent with the original barcode",
+      "fields": [
+        {
+          "key": "seen",
+          "label": "Value from the CSV or Excel display",
+          "value": "1.23E+11"
+        },
+        {
+          "key": "source",
+          "label": "Confirmed barcode from the item record",
+          "value": "123456789012"
+        }
+      ]
+    },
+    "steps": [
+      "Open the CSV in a text editor and inspect the affected variant row. If the digits are intact there, Excel's display is the first thing to check. For a Barcodes field with several entries, select one identifier and omit its type prefix for this comparison.",
+      "The sample's 123456789012 rounds to 1.23E+11 at three significant digits. Another 12-digit code can round to the same display. Replace the sample display with the full confirmed digits to see an exact text match.",
+      "Match the confirmed code to the variant's selling unit and SKU. Prepare the corrected field as text, re-export a small sample and compare its raw characters before importing a larger catalog."
+    ],
+    "faq": [
+      {
+        "q": "Is 1.23E+11 the same barcode as 123000000000?",
+        "a": "As a decimal number, the expression equals 123000000000. A spreadsheet display may have rounded a different underlying value, and an identifier may have started with zero. Obtain the original characters before using it as a barcode."
+      },
+      {
+        "q": "Should I change a Variant Barcode header to use this checker?",
+        "a": "Paste one field value here without changing the source file. When preparing a real Shopify import, keep the headers required by the target store’s current export or Shopify sample and follow its instructions for multiple barcodes."
+      }
+    ],
+    "related": [
+      "/fix-excel-scientific-notation-barcodes/",
+      "/excel-upc-12-leading-zero-check/",
+      "/shopify-product-csv-validator/"
+    ],
+    "sources": [
+      {
+        "title": "Shopify product CSV columns and variant options",
+        "url": "https://help.shopify.com/en/manual/products/import-export/using-csv"
+      },
+      {
+        "title": "Microsoft’s guidance on preserving long numbers as text",
+        "url": "https://support.microsoft.com/en-us/excel/keeping-leading-zeros-and-large-numbers"
+      }
+    ]
+  },
+  {
+    "path": "/shopify-duplicate-handle-option-rows/",
+    "title": "Shopify duplicate handle or repeated variant options?",
+    "summary": "Compare two product CSV rows under the same option layout. A handle groups a product’s variants. An exact repeat across every populated option position deserves closer review.",
+    "tool": "shopify",
+    "mini": "handle-options",
+    "preset": {
+      "title": "Compare two complete option tuples",
+      "fields": [
+        {
+          "key": "handle1",
+          "label": "Row A · handle",
+          "value": "shop-tee"
+        },
+        {
+          "key": "option11",
+          "label": "Row A · Option1 (color)",
+          "value": "Navy"
+        },
+        {
+          "key": "option12",
+          "label": "Row A · Option2 (size)",
+          "value": "Small"
+        },
+        {
+          "key": "option13",
+          "label": "Row A · Option3 (optional)",
+          "value": ""
+        },
+        {
+          "key": "handle2",
+          "label": "Row B · handle",
+          "value": "shop-tee"
+        },
+        {
+          "key": "option21",
+          "label": "Row B · Option1 (color)",
+          "value": "Navy"
+        },
+        {
+          "key": "option22",
+          "label": "Row B · Option2 (size)",
+          "value": "Small"
+        },
+        {
+          "key": "option23",
+          "label": "Row B · Option3 (optional)",
+          "value": ""
+        }
+      ]
+    },
+    "steps": [
+      "Use two variant rows from the same export. Skip image-only rows and align the option columns by their names. Both examples use Color first and Size second. Leave an unused third option empty on both sides.",
+      "The sample repeats shop-tee, Navy and Small in both rows. Verify which source row should describe that specific selection. Change Row B’s size to Large to see how the same handle can identify a different valid variant.",
+      "Check the SKUs and any store-side variant IDs before resolving a repetition. Keep a copy of the current export and test the revised option layout on a small subset before using an overwrite import."
+    ],
+    "faq": [
+      {
+        "q": "Does a shared handle require deleting one of the rows?",
+        "a": "Navy/Small and Navy/Large can share a handle and represent two distinct variants. Compare the complete option tuple in consistent column order. This checker reports candidate conflicts for actual variant rows."
+      },
+      {
+        "q": "What if the two spreadsheets put Size in different option columns?",
+        "a": "Map the fields by option name before comparing values. A Size value in Option1 on one sheet and Option2 on another can make a character-level comparison misleading."
+      }
+    ],
+    "related": [
+      "/shopify-product-csv-validator/",
+      "/for/shopify-multi-brand-stores/",
+      "/shopify-variant-barcode-scientific-notation/"
+    ],
+    "sources": [
+      {
+        "title": "Shopify product CSV columns and variant options",
+        "url": "https://help.shopify.com/en/manual/products/import-export/using-csv"
+      }
+    ]
+  },
+  {
+    "path": "/excel-upc-12-leading-zero-check/",
+    "title": "Excel dropped a leading zero from a 12-digit UPC",
+    "summary": "Check whether an Excel value differs from a trusted GTIN-12 only by missing leading zeros. The original 12-digit source must pass its check digit before the values can be reconciled.",
+    "tool": "shopify",
+    "mini": "excel-gtin12",
+    "preset": {
+      "title": "Check an 11-digit Excel value against a 12-digit source",
+      "fields": [
+        {
+          "key": "seen",
+          "label": "Digits from Excel",
+          "value": "12345678905"
+        },
+        {
+          "key": "source",
+          "label": "12-digit GTIN from the package or verified item record",
+          "value": "012345678905"
+        }
+      ]
+    },
+    "steps": [
+      "Read the UPC from the package or an independently confirmed product export. Paste all 12 characters, including the check digit. Confirm the retail bottle, case or individual unit is the same item represented in your sheet.",
+      "In the example, the first 11 source digits produce check digit 5. Excel’s 12345678905 matches the remaining characters after a single leading zero is removed. Changing an internal digit produces a different result.",
+      "For the confirmed item only, carry the full source string into a text column. Reopen the saved CSV in a text editor to confirm the zero is in the file itself. Retain the source reference next to the corrected row."
+    ],
+    "faq": [
+      {
+        "q": "Can a valid check digit tell me how many zeros Excel removed?",
+        "a": "A check digit tests the supplied string’s arithmetic. It cannot establish the original length, ownership or product assignment. This tool needs a trusted 12-digit source to determine which leading characters differ."
+      },
+      {
+        "q": "Can I use this for an EAN-13 or a case GTIN-14?",
+        "a": "Use the general barcode checker for those lengths. This comparison deliberately requires a 12-digit retail source; forcing a 13- or 14-digit identifier to that length could change its meaning."
+      }
+    ],
+    "related": [
+      "/shopify-variant-barcode-scientific-notation/",
+      "/preserve-leading-zero-sku-csv/",
+      "/fix-excel-scientific-notation-barcodes/"
+    ],
+    "sources": [
+      {
+        "title": "Microsoft’s guidance on preserving long numbers as text",
+        "url": "https://support.microsoft.com/en-us/excel/keeping-leading-zeros-and-large-numbers"
+      },
+      {
+        "title": "GS1 General Specifications",
+        "url": "https://ref.gs1.org/standards/genspecs/"
+      }
+    ]
+  },
+  {
+    "path": "/unfi-kehe-case-pack-cost-change/",
+    "title": "UNFI and KeHE case-pack cost change calculator",
+    "summary": "Compare two grocery quotes for the same retail unit when the case total and pack count both change. See the dollar change per case, the percentage change per sellable unit and margin at your shelf price.",
+    "tool": "margin",
+    "mini": "grocery-repack",
+    "preset": {
+      "title": "Reconcile two grocery case quotes",
+      "fields": [
+        {
+          "key": "cost1",
+          "label": "First case quote (USD)",
+          "value": "36.00"
+        },
+        {
+          "key": "qty1",
+          "label": "Sellable units per first case",
+          "value": "12"
+        },
+        {
+          "key": "cost2",
+          "label": "Second case quote (USD)",
+          "value": "30.00"
+        },
+        {
+          "key": "qty2",
+          "label": "Sellable units per second case",
+          "value": "8"
+        },
+        {
+          "key": "retail",
+          "label": "Shelf price per identical selling unit (USD)",
+          "value": "5.00"
+        }
+      ]
+    },
+    "steps": [
+      "For either distributor, verify the same consumer item, net contents, currency and cost basis. Enter the price for the entire case and the number of units that you actually sell. Convert inner packs first if the shelf unit is an individual package.",
+      "Using fictional quotes, $36 per 12 and $30 per 8 yield $3.00 and $3.75 per unit. The cheaper case raises unit cost by 25%. At $5 shelf retail, gross margin goes from 40% to 25%.",
+      "Keep the original case identifiers in the comparison. Transfer the confirmed individual cost into the retail costing workflow only after checking effective dates and whether freight, allowances or deposits are included on the same basis."
+    ],
+    "faq": [
+      {
+        "q": "What do I enter for a grocery case with four inner packs of six?",
+        "a": "Enter 24 if you sell the individual consumer unit, or four if you sell the inner pack. Use the same selling unit and the matching shelf price on both sides."
+      },
+      {
+        "q": "Are the two sample prices taken from real UNFI or KeHE price sheets?",
+        "a": "The numbers are invented for the calculation. Enter your own effective case prices and confirmed pack counts. The checker reads no supplier account and assumes no particular distributor column layout."
+      }
+    ],
+    "related": [
+      "/case-pack-unit-cost-calculator/",
+      "/compare-wholesale-price-sheets/",
+      "/supplier-price-increase-margin-calculator/"
+    ],
+    "sources": [
+      {
+        "title": "GS1 pack and case quantity guidance",
+        "url": "https://ref.gs1.org/standards/gtin-management/1.0.0/#page=16"
+      },
+      {
+        "title": "UNFI distributor overview",
+        "url": "https://ir.unfi.com/overview/"
+      },
+      {
+        "title": "KeHE retailer distribution services",
+        "url": "https://www.kehe.com/retailers/distribution-services/"
+      }
+    ]
+  },
+  {
+    "path": "/rndc-southern-glazers-case-to-bottle-margin/",
+    "title": "RNDC and Southern Glazer’s case-to-bottle margin check",
+    "summary": "Compare two wine or spirits case quotes at the bottle price you actually charge. The calculator checks bottle size before comparing gross margin and shows a per-liter reference if sizes differ.",
+    "tool": "margin",
+    "mini": "bottle-margin",
+    "preset": {
+      "title": "Compare two case quotes at one bottle retail",
+      "fields": [
+        {
+          "key": "cost1",
+          "label": "First quoted case price (USD)",
+          "value": "144.00"
+        },
+        {
+          "key": "qty1",
+          "label": "Bottles in first case",
+          "value": "12"
+        },
+        {
+          "key": "ml1",
+          "label": "Volume of each first bottle (mL)",
+          "value": "750"
+        },
+        {
+          "key": "cost2",
+          "label": "Second quoted case price (USD)",
+          "value": "81.00"
+        },
+        {
+          "key": "qty2",
+          "label": "Bottles in second case",
+          "value": "6"
+        },
+        {
+          "key": "ml2",
+          "label": "Volume of each second bottle (mL)",
+          "value": "750"
+        },
+        {
+          "key": "retail",
+          "label": "Retail price per matching bottle (USD)",
+          "value": "20.00"
+        }
+      ]
+    },
+    "steps": [
+      "Verify producer, label, vintage or expression, bottle size and selling unit on each actual quote. Use case prices in USD on a common basis. Exclude mixed or assortment cases unless the bottle-level cost allocation is independently known.",
+      "The fictional 12-bottle case at $144 costs $12 per bottle. The six-bottle case at $81 costs $13.50 per bottle. At $20 retail the comparison yields 40% versus 32.5%, a decrease of 7.5 percentage points.",
+      "Change the second volume to 1000 mL. The calculator withholds the cross-bottle margin comparison and supplies wholesale cost per liter. Compare a larger bottle with its own shelf price before making a pricing decision."
+    ],
+    "faq": [
+      {
+        "q": "How do I handle a case discount or bottle deposit?",
+        "a": "Use a documented price basis consistently across both quotes. This calculator only divides the case amounts you enter; it does not look up deal eligibility, deposits, taxes or distributor terms."
+      },
+      {
+        "q": "Why does the margin disappear for a 750 mL bottle versus a 1 L bottle?",
+        "a": "Those bottles are different selling units. Using the same shelf price could imply a comparison the store does not actually make. The per-liter reference describes acquisition cost by volume only."
+      }
+    ],
+    "related": [
+      "/for/wine-and-spirits/",
+      "/case-pack-unit-cost-calculator/",
+      "/gross-margin-vs-markup-calculator/"
+    ],
+    "sources": [
+      {
+        "title": "RNDC distributor overview",
+        "url": "https://www.rndc-usa.com/about-us/"
+      },
+      {
+        "title": "Southern Glazer’s Wine & Spirits",
+        "url": "https://www.southernglazers.com/"
+      },
+      {
+        "title": "GS1 General Specifications",
+        "url": "https://ref.gs1.org/standards/genspecs/"
+      }
+    ]
+  }
+]
