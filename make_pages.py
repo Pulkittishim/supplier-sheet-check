@@ -20,7 +20,9 @@ def link(url,title,cls=""):
 def structured(data):
     return json.dumps(data,ensure_ascii=False).replace("<","\\u003c").replace("&","\\u0026")
 def email(plan):
-    return "mailto:"+MAIL+"?"+urlencode({"subject":"Supplier Sheet Check audit request — "+plan}, quote_via=quote)
+    scope = ("I'd like a scope and Net-7 invoice for " + plan +
+             ".\n\nFile format and approximate row count: \nStore or POS: \nWhat I need checked: ")
+    return "mailto:"+MAIL+"?"+urlencode({"subject":"Supplier Sheet Check audit request — "+plan, "body":scope}, quote_via=quote)
 def page(path,title,desc,content,*,scripts=(),schema=None):
     if path in PAGES:raise ValueError("Duplicate route "+path)
     PAGES[path]=title
@@ -100,12 +102,21 @@ def worksheet_guide(g, titles):
 
 def trust():
     pricing=heading("Managed services","Audit pricing","Use the spreadsheet tools for free. Choose a reviewed deliverable below.")
-    invoice_terms='<p class="checkout-notice">Payment is due within 7 days of the invoice date. Mail a business check payable to Pulkit Magesh at 5938 Duvel Street, Ijamsville, MD 21754, or request direct bank transfer instructions after your invoice is confirmed.</p>'
+    invoice_terms='<p class="checkout-notice">Once you confirm the scope and invoice, payment is due within 7 days of the invoice date. Mail a business or personal check payable to Pulkit Magesh at 5938 Duvel Street, Ijamsville, MD 21754, or request direct bank transfer or Zelle instructions privately.</p>'
     pricing+='<nav class="plan-menu" aria-label="Compare services"><a href="#audit">$49 audit</a><a href="#cleanup">$299 rescue</a><a href="#monthly">$500/month managed</a><a href="#pdf-extraction">PDF extraction</a></nav><div class="cards pricing">'
     for key,plan in PLANS.items():
         name=plan["name"]
         pricing+=f'<section id="{key}" class="plan"><h2>{esc(name)}</h2><p class="price">{esc(plan["price"])}<small>{esc(plan["frequency"])}</small></p><p>{esc(plan["description"])}</p>{link(email(name),"Net-7 Invoice Request","primary")}</section>'
-    pricing+='</div>'+invoice_terms+'<section class="narrow prose"><h2>What happens next</h2><p>Email the service name and the size of your redacted supplier file. For a single-sheet audit, the delivery target is 24 hours from receipt of a supported file. The single-sheet price covers all rows, including ordered CSV chunks.</p><p>Remove customer names, addresses and order details. Store credentials are unnecessary.</p>'+link("/sample-report/","See an example audit","textlink")+'</section>'
+    pricing+='''</div><section class="sample-excerpt" aria-labelledby="sample-title"><div>
+<p class="eyebrow">Sample deliverable · fictional catalog</p><h2 id="sample-title">When a smaller case costs more per item</h2>
+<p>SKU <b>CASE-A</b> sells for $12 each. A buyer comparing only the case price would miss a loss on every sale.</p>
+<dl><div><dt>Previous pack</dt><dd>10 per case · $10 each</dd></div><div><dt>New pack</dt><dd>6 per case · $13 each</dd></div><div><dt>Gross profit at $12 retail</dt><dd>$2 gain → $1 loss per item</dd></div></dl>
+</div><div><h3>Inside your report</h3>
+<p><b>$49 audit</b> · The findings CSV flags the $3 unit-cost increase and links it to row 2 of the supplier sheet.</p>
+<p><b>$299 rescue</b> · The import file keeps ambiguous items out. In this example, the two DUP-A rows go to manual review.</p>
+<p><b>$500/month protection</b> · The change report flags a 25 percentage-point gross-margin drop for CASE-A so the buyer can review retail pricing.</p>
+<a class="textlink" href="/sample-report/">Open the sample CSV and one-page PDF</a></div></section>'''
+    pricing+=invoice_terms+'<section class="narrow prose"><h2>Start with the scope</h2><p>Choose a service to open a prefilled email. Describe the file format, row count and the decision you need to make. You can start without sharing a file.</p><p>Expect a scope and invoice response within 24 hours. You approve the work and explicitly choose which redacted files to share. The single-sheet audit targets delivery within 24 hours of receiving the agreed file. Larger projects have an agreed delivery date.</p><p>Remove customer names, addresses and order details before sharing. The free tools read CSV and XLSX files entirely on your device.</p></section>'
     pricing += '<section class="narrow prose sheet-section" id="pdf-extraction"><h2>Opt-in PDF price-book extraction</h2><p>Request a clean CSV and margin audit for a messy supplier PDF. Each extracted row keeps its source page. Unreadable identifiers go to Manual Review. Include a previous price list and current retail export if you want a margin comparison.</p><p>This managed service runs outside the browser. We agree on scope and price first. Native PDF text can be read offline. For scans or complex tables, we ask for explicit, document-specific permission before sending page images to OpenAI. An AI-written buyer brief requires separate permission for its summary.</p><p>The free in-browser CSV and XLSX tools process files entirely on your device with zero uploads.</p>' + link(email("Opt-in PDF price-book extraction"),"Net-7 Invoice Request","primary") + " " + link("/supplier-pdf-price-book-to-csv-margin-audit/","Try the extracted-row checker","textlink") + '</section>'
     page("/pricing/","Managed audit pricing","Compare single-sheet audits, catalog cleanup and monthly supplier monitoring. Request a Net-7 invoice by email.",pricing)
     privacy=heading("File handling","Your files stay in your browser.","Selecting a spreadsheet in a tool reads it on your device. The tools make no upload request.")+'''<section class="narrow prose"><h2>During a local check</h2><p>Spreadsheet values are processed in browser memory. The spreadsheet tools use local scripts and do not transmit rows, filenames or findings to this service. Closing or refreshing the page clears its working state. Your original file remains on your device.</p><h2>When you visit the site</h2><p>Your browser requests the public HTML, scripts and styles from the hosting provider. Like other web hosts, the provider can receive connection information such as your IP address. The host may also perform same-origin browser security checks. These tools include no tracking pixels or analytics scripts.</p><h2>When you request a managed audit</h2><p>The email buttons open your mail app. They do not attach a spreadsheet. If you choose to send a file, it travels through email and can be processed separately for the requested audit. Remove customer and payment data before sending. Do not include store passwords or account tokens. For a managed PDF audit, sending a file does not grant permission for external AI processing. We request specific consent before sending page images to OpenAI or using a deterministic summary for a buyer brief.</p></section>'''
