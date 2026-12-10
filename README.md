@@ -1,10 +1,12 @@
 # Supplier Sheet Check
 
-[![v1.0.2 test record](release-tests.svg)](https://github.com/Pulkittishim/supplier-sheet-check/blob/v1.0.2/REPRODUCIBILITY.md)
+[![Release test record](release-tests.svg)](REPRODUCIBILITY.md)
 
 Check what changed in a supplier catalog before importing it. Compare case and unit costs, spot margins that shrank and quarantine damaged identifiers such as `1.23E+11`. CSV and XLSX files are read on your device.
 
 [Open the checker and worksheets](https://supplier-sheet-check.pulkitmagesh2021.chatgpt.site/)
+
+[See the sample supplier audit](https://supplier-sheet-check.pulkitmagesh2021.chatgpt.site/pricing/). The fictional case change shows how to trace a loss back to the source row before changing a store price.
 
 ![Supplier Sheet Check home page with its three catalog tools](https://github.com/user-attachments/assets/13a4c526-7708-4d3c-9660-7e83f84309f0)
 
