@@ -1,6 +1,6 @@
-# Release test record for v1.0.2
+# Release test record for v1.0.3
 
-The public source was copied into an empty directory and built with Python 3.12.7. Node.js v24.22.1 ran the full suite on December 9, 2026 UTC. The build wrote 52 HTML pages. All 71 tests passed with zero failures, skips or cancellations. This record describes that release run.
+The public source was copied into an empty directory and built with Python 3.12.7. Node.js v24.22.1 ran the full suite on December 10, 2026 UTC. The build wrote 52 HTML pages. All 71 tests passed with zero failures, skips or cancellations. This record describes that release run.
 
 ## Reproduce from the downloaded repository
 
